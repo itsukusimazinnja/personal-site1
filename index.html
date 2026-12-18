@@ -7,13 +7,14 @@
 <style>
 :root {
   --bg-purple: #171021;
-  --bg-panel: #120c1a;
-  --bg-card: #1b1326;
-  --bg-heading: #241833;
+  --panel-deep: #0b1914;
+  --panel-mid: #10241c;
+  --panel-head: #152e24;
   --border-brass: #8c734b;
-  --border-plum: #4d3b63;
+  --border-moss: #2b4a3d;
   --text-white: #ffffff;
-  --vein-red: #5c111c;
+  --gold-muted: #c8b07a;
+  --vein-red: #4a0b14;
   --font-mincho: "MS PMincho", "ＭＳ Ｐ明朝", "Yu Mincho", "Hiragino Mincho ProN", serif;
   --font-gothic: "MS PGothic", "ＭＳ Ｐゴシック", "Osaka", sans-serif;
 }
@@ -28,53 +29,64 @@ body {
   padding: 8px;
 }
 
+/* 荘厳なタイトル帯（枠で閉じ込めず重みと影で立たせる） */
 #blog-title {
-  background-color: var(--bg-panel) !important;
-  border: 4px ridge var(--border-brass) !important;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85) !important;
+  background:
+    linear-gradient(180deg, rgba(11, 25, 20, 0.94) 0%, rgba(16, 36, 28, 0.96) 100%) !important;
+  border-top: 3px solid var(--border-brass) !important;
+  border-bottom: 3px solid var(--border-brass) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(200, 176, 122, 0.35) !important;
   margin: 0 0 6px 0 !important;
-  padding: 8px !important;
+  padding: 22px 12px 18px 12px !important;
   text-align: center;
 }
 
 #title {
-  margin: 0 0 4px 0;
-  font-size: 1.4em;
+  margin: 0 0 8px 0;
+  font-size: clamp(1.8rem, 4vw, 2.7rem);
+  font-weight: 700;
   font-family: var(--font-mincho) !important;
+  line-height: 1.15;
 }
 
 #title a {
   font-family: var(--font-mincho) !important;
-  color: var(--text-white) !important;
-  text-shadow: 2px 2px 3px #000000 !important;
-  letter-spacing: 0.08em !important;
+  color: var(--gold-muted) !important;
+  text-shadow:
+    0 2px 0 #050a08,
+    0 4px 10px rgba(0, 0, 0, 0.95),
+    0 0 18px rgba(0, 0, 0, 0.85) !important;
+  letter-spacing: 0.16em !important;
   text-decoration: none !important;
 }
 
 #blog-description {
   font-family: var(--font-mincho) !important;
   color: var(--text-white) !important;
-  background-color: rgba(18, 12, 26, 0.92) !important;
+  background-color: var(--panel-head) !important;
   border-top: 1px solid var(--border-brass) !important;
   border-bottom: 1px solid var(--border-brass) !important;
-  padding: 3px 12px !important;
+  padding: 3px 18px !important;
   display: inline-block;
-  font-size: 0.85em;
+  font-size: 0.9em;
+  letter-spacing: 0.25em;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
 }
 
+/* ヘッダー推薦バナー帯 */
 .header-banner-strip {
   text-align: center;
   margin: 0 0 6px 0;
   padding: 6px;
-  background: var(--bg-panel);
-  border: 2px ridge var(--border-brass);
+  background: var(--panel-deep);
+  border: 2px ridge var(--border-moss);
   line-height: 1;
 }
 
 .header-banner-strip .banner-label {
   font-family: var(--font-mincho) !important;
   font-size: 11px;
-  color: var(--text-white);
+  color: var(--gold-muted);
   font-weight: bold;
   margin-bottom: 5px;
 }
@@ -93,6 +105,7 @@ body {
   display: inline-block;
 }
 
+/* 3カラムレイアウト設定 */
 #container-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -139,9 +152,10 @@ body {
   }
 }
 
+/* 記事ボックス（面板：かなり濃い緑） */
 .entry {
-  background-color: var(--bg-card) !important;
-  border: 3px ridge var(--border-plum) !important;
+  background-color: var(--panel-mid) !important;
+  border: 3px ridge var(--border-moss) !important;
   padding: 8px 10px !important;
   margin: 0 0 8px 0 !important;
 }
@@ -163,17 +177,17 @@ body {
 
 .entry-title {
   font-family: var(--font-mincho) !important;
-  background: linear-gradient(90deg, #160e21 0%, #2c1c40 100%) !important;
+  background: linear-gradient(90deg, #091410 0%, #162e24 100%) !important;
   border-left: 6px solid var(--border-brass) !important;
-  border-bottom: 2px solid #0b0712 !important;
+  border-bottom: 2px solid #050b09 !important;
   padding: 4px 8px !important;
   margin: 0 0 6px 0 !important;
-  font-size: 1.1em !important;
+  font-size: 1.15em !important;
 }
 
 .entry-title a {
   font-family: var(--font-mincho) !important;
-  color: var(--text-white) !important;
+  color: var(--gold-muted) !important;
   text-decoration: none !important;
 }
 
@@ -189,10 +203,11 @@ body {
   text-decoration: none !important;
 }
 
+/* サイドバーと左枠（面板：かなり濃い緑／2文字目赤は対象外） */
 .hatena-module,
 .chaos-box {
-  background-color: var(--bg-panel) !important;
-  border: 2px groove var(--border-plum) !important;
+  background-color: var(--panel-deep) !important;
+  border: 2px groove var(--border-moss) !important;
   padding: 6px !important;
   margin: 0 0 8px 0 !important;
   color: var(--text-white) !important;
@@ -202,8 +217,8 @@ body {
 .hatena-module-title,
 .chaos-title {
   font-family: var(--font-mincho) !important;
-  background-color: var(--bg-heading) !important;
-  color: var(--text-white) !important;
+  background-color: var(--panel-head) !important;
+  color: var(--gold-muted) !important;
   border: 1px solid var(--border-brass) !important;
   padding: 2px 4px !important;
   font-size: 0.9em !important;
@@ -212,7 +227,9 @@ body {
 }
 
 .chaos-box p,
-.chaos-box div {
+.chaos-box div,
+.hatena-module p,
+.hatena-module a {
   color: var(--text-white) !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -229,16 +246,18 @@ body {
 
 .chaos-sub-caption {
   font-family: var(--font-mincho) !important;
-  color: var(--text-white) !important;
+  color: var(--gold-muted) !important;
   font-size: 10px !important;
   margin-top: 4px !important;
   font-weight: bold;
 }
 
+/* タイトル・記事見出しの2文字目だけ静脈血の暗赤 */
 .char-2nd {
   color: var(--vein-red) !important;
 }
 
+/* スクロールバー・触覚演出 */
 ::-webkit-scrollbar {
   width: 12px;
   height: 12px;
@@ -248,11 +267,11 @@ body {
   border-left: 1px solid var(--border-brass);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2b1d3d;
+  background: #142b22;
   border: 2px outset var(--border-brass);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d2a57;
+  background: #1e4033;
 }
 
 #left-chaos-bar a:hover,
@@ -380,7 +399,7 @@ body {
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 幻想世界への手引き　★</div>
+        <div class="chaos-title">★ 幻想世界への手引き ★</div>
         <p style="font-size: 11px; line-height: 1.4; margin-bottom: 4px !important;">
           この部屋ではいつも<br>
           あの世界とここを繋ぐために<br>
@@ -413,7 +432,6 @@ body {
               <a href="../circle/">霧雨巡録社</a>
             </p>
           </div>
-         
         </aside>
       </div>
     </main>
@@ -421,13 +439,14 @@ body {
 
 <script>
 document.addEventListener("DOMContentLoaded", () => {
+  // サイドバー（.chaos-title / .hatena-module-title）は除外
   const targets = document.querySelectorAll(
-    "#title a, #blog-description, .banner-label, .entry-title, .entry-title a, .hatena-module-title, .chaos-title, h1, h2, h3, h4"
+    "#title a, .entry-title, .entry-title a, h1, h2"
   );
 
   targets.forEach((el) => {
     if (el.dataset.secondRedDone) return;
-    if (el.querySelector("h1, h2, h3, h4, .entry-title, .chaos-title")) return;
+    if (el.querySelector("h1, h2, .entry-title")) return;
 
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const textNodes = [];
