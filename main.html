@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>暮葉畏啓のログ（霧雨巡録社・裏）</title>
+<style>
+/* =========================================
+   深淵緑×桜白 ＋ 2文字目赤見出し ＋ 詰め詰め3カラム
+   ========================================= */
+
+:root {
+  --bg-void: #07110d;
+  --bg-dot: #0f2119;
+  --bg-panel: #0c1914;
+  --bg-card: #10211a;
+  --bg-heading: #162b22;
+  --border-brass: #8c734b;
+  --border-moss: #355245;
+  --text-sakura: #f5e6e8;
+  --text-sakura-muted: #d8c3c7;
+  --accent-red: #e04848;
+  --link-sakura: #ffc2cc;
+}
+
+/* 1. 全体の背景・基本文字色 */
+body {
+  font-family: "MS PGothic", "ＭＳ Ｐゴシック", "Osaka", sans-serif !important;
+  background-color: var(--bg-void) !important;
+  background-image:
+    radial-gradient(var(--bg-dot) 1px, transparent 1px),
+    radial-gradient(var(--bg-dot) 1px, var(--bg-void) 1px) !important;
+  background-size: 20px 20px !important;
+  background-position: 0 0, 10px 10px !important;
+  color: var(--text-sakura) !important;
+  letter-spacing: 0.03em;
+  margin: 0;
+  padding: 8px;
+}
+
+/* 2. ブログタイトル */
+#blog-title {
+  background-color: var(--bg-panel) !important;
+  border: 4px ridge var(--border-brass) !important;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85) !important;
+  margin: 0 0 6px 0 !important;
+  padding: 8px !important;
+  text-align: center;
+}
+
+#title {
+  margin: 0 0 4px 0;
+  font-size: 1.4em;
+}
+
+#title a {
+  font-family: "MS PMincho", "ＭＳ Ｐ明朝", "Yu Mincho", serif !important;
+  color: var(--text-sakura) !important;
+  text-shadow: 2px 2px 3px #000000 !important;
+  letter-spacing: 0.08em !important;
+  text-decoration: none !important;
+}
+
+#blog-description {
+  font-family: "MS PMincho", "ＭＳ Ｐ明朝", serif !important;
+  color: var(--text-sakura-muted) !important;
+  background-color: rgba(7, 17, 13, 0.9) !important;
+  border-top: 1px solid var(--border-brass) !important;
+  border-bottom: 1px solid var(--border-brass) !important;
+  padding: 3px 12px !important;
+  display: inline-block;
+  font-size: 0.85em;
+}
+
+/* ヘッダー推薦バナー帯 */
+.header-banner-strip {
+  text-align: center;
+  margin: 0 0 6px 0;
+  padding: 6px;
+  background: var(--bg-panel);
+  border: 2px ridge var(--border-brass);
+  line-height: 1;
+}
+
+.header-banner-strip .banner-label {
+  font-size: 11px;
+  color: #b59e48;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.header-banner-strip a {
+  text-decoration: none;
+  display: inline-block;
+  margin: 1px 2px;
+}
+
+.header-banner-strip img {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-brass);
+  display: inline-block;
+}
+
+/* 3. 3カラムレイアウト設定 */
+#container-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  #container-inner {
+    position: relative !important;
+  }
+
+  #left-chaos-bar {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 196px !important;
+    z-index: 100 !important;
+  }
+
+  #content {
+    margin-left: 206px !important;
+    width: calc(100% - 206px) !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  #content-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 10px;
+    width: 100% !important;
+  }
+
+  #wrapper {
+    width: 72% !important;
+    min-width: 0;
+  }
+
+  #box2 {
+    width: 28% !important;
+    min-width: 0;
+    background-color: transparent !important;
+  }
+}
+
+/* 4. 記事ボックス */
+.entry {
+  background-color: var(--bg-card) !important;
+  border: 3px ridge var(--border-moss) !important;
+  padding: 8px 10px !important;
+  margin: 0 0 8px 0 !important;
+}
+
+.entry-content,
+.entry-content p,
+.entry-content div,
+.entry-content span,
+.entry-content li {
+  color: var(--text-sakura) !important;
+}
+
+.entry-content p {
+  margin: 0 0 6px 0 !important;
+  padding: 0 !important;
+  line-height: 1.45 !important;
+}
+
+.entry-title {
+  background: linear-gradient(90deg, #0e1d17 0%, #1d382d 100%) !important;
+  border-left: 6px solid var(--border-brass) !important;
+  border-bottom: 2px solid #060d0a !important;
+  padding: 4px 8px !important;
+  margin: 0 0 6px 0 !important;
+  font-size: 1.1em !important;
+}
+
+.entry-title a {
+  color: var(--text-sakura) !important;
+  text-decoration: none !important;
+}
+
+.entry-content a {
+  color: var(--link-sakura) !important;
+  text-decoration: underline !important;
+  background-color: transparent !important;
+}
+
+.entry-content a:hover {
+  color: #ffffff !important;
+  background-color: #2c151b !important;
+  text-decoration: none !important;
+}
+
+/* 5. サイドバーと左枠 */
+.hatena-module,
+.chaos-box {
+  background-color: var(--bg-panel) !important;
+  border: 2px groove var(--border-moss) !important;
+  padding: 6px !important;
+  margin: 0 0 8px 0 !important;
+  color: var(--text-sakura) !important;
+  text-align: center;
+}
+
+.hatena-module-title,
+.chaos-title {
+  background-color: var(--bg-heading) !important;
+  color: var(--text-sakura) !important;
+  border: 1px solid var(--border-brass) !important;
+  padding: 2px 4px !important;
+  font-size: 0.9em !important;
+  text-align: center;
+  margin: 0 0 6px 0 !important;
+}
+
+.chaos-box p,
+.chaos-box div {
+  color: var(--text-sakura) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.chaos-box img {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border-brass);
+  display: inline-block;
+  margin-bottom: 3px;
+}
+
+.chaos-sub-caption {
+  color: #9bb8aa !important;
+  font-size: 10px !important;
+  margin-top: 4px !important;
+  font-weight: bold;
+}
+
+/* 見出し2文字目の赤色 */
+.char-2nd {
+  color: var(--accent-red) !important;
+}
+
+/* スクロールバー・触覚演出 */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-void);
+  border-left: 1px solid var(--border-brass);
+}
+::-webkit-scrollbar-thumb {
+  background: #1b3329;
+  border: 2px outset var(--border-brass);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #294d3e;
+}
+
+#left-chaos-bar a:hover,
+.entry-content a:hover {
+  position: relative;
+  top: 1px;
+  left: 1px;
+}
+
+.retro-clap-btn:active {
+  border-style: inset !important;
+  position: relative;
+  top: 1px;
+  left: 1px;
+}
+</style>
+</head>
+<body>
+
+  <!-- ヘッダー帯 -->
+  <header id="blog-title">
+    <h1 id="title"><a href="./index.html">暮葉畏啓のログ</a></h1>
+    <div id="blog-description">霧雨巡録社・裏／西宮の夜と記録</div>
+  </header>
+
+  <!-- 推薦・リンクバナー帯（入れ子バグ修正済み） -->
+  <div class="header-banner-strip">
+    <div class="banner-label">★ 推薦・リンクバナー ★</div>
+    <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
+      <img src="./assets/banners/20261118171837.jpg" alt="推薦バナー1">
+    </a>
+    <a href="https://w-witch.jp/strike_witches-rtb/character/" target="_blank" rel="noopener noreferrer">
+      <img src="./assets/banners/20261218202317.gif" alt="ストライクウィッチーズ キャラクター">
+    </a>
+    <a href="https://ch.nicovideo.jp/luminous-ch" target="_blank" rel="noopener noreferrer">
+      <img src="./assets/banners/20261118171759.jpg" alt="ルミナスちゃんねる">
+    </a>
+    <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
+      <img src="./assets/banners/20261118171818.jpg" alt="推薦バナー2">
+    </a>
+    <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
+      <img src="./assets/banners/20261118171808.jpg" alt="ワールドウィッチーズ">
+    </a>
+  </div>
+
+  <div id="container-inner">
+    <!-- 左側のカオス枠 -->
+    <aside id="left-chaos-bar">
+      <div class="chaos-box">
+        <div class="chaos-title">★ 挨拶 ★</div>
+        <p style="font-size: 11px; line-height: 1.4;">
+          こんばんは<br>
+          こちらは静かな夜に包まれた西宮です<br>
+          ハルヒの聖地でもあるここ西宮は<br>
+          今日も騒がしくも賑やかでもある<br>
+          彼女達の活動をそばで見守れる<br>
+          そんな素晴らしい場所です
+        </p>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ 近況報告 ★</div>
+        <p style="font-size: 10px; line-height: 1.5; text-align: left; padding: 0 2px;">
+          最近はめっぽう<br>
+          ストライクウィッチーズに<br>
+          ハマっています<br>
+          特にノベライズを堪能している<br>
+          そんな冬の夜がここにあります
+        </p>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ 夜蒼曲 ★</div>
+        <p style="font-size: 11px; line-height: 1.4;">
+          街が穏やかに静まり返った<br>
+          星風の気配を感じる夜の静寂<br>
+          毛布にくるまって見る夢は<br>
+          胡蝶の夢<br>
+          憧憬の夢想とともに<br>
+          休みなさい
+        </p>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ エ〜ラ〜 ★</div>
+        <a href="#" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261118171737.gif" alt="era">
+        </a>
+        <div style="font-size: 11px;">▲era▲</div>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ エ〜ラ〜 ★</div>
+        <a href="#" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261218202312.gif" alt="yoshika">
+        </a>
+        <div style="font-size: 11px;">▲yoshika▲</div>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ 夕日が丘の童謡 ★</div>
+        <p style="font-size: 11px; line-height: 1.4;">
+          夕焼け小焼け<br>
+          ススキは童子の手の中に<br>
+          神は地蔵の微笑みに<br>
+          四十八願の僧は草木を踏まず<br>
+          かくして今夜も陽は眠る
+        </p>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ 布教バナー ★</div>
+        <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261118171837.jpg" alt="布教バナー1">
+        </a>
+        <a href="https://ch.nicovideo.jp/luminous-ch" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261118171759.jpg" alt="布教バナー2">
+        </a>
+        <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261118171818.jpg" alt="布教バナー3">
+        </a>
+        <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261118171808.jpg" alt="布教バナー4">
+        </a>
+        <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261218202317.gif" alt="布教バナー5">
+        </a>
+      </div>
+
+      <div class="chaos-box">
+        <div class="chaos-title">★ 暮葉畏啓の趣味部屋★</div>
+        <p style="font-size: 11px; line-height: 1.4; margin-bottom: 4px !important;">
+          この部屋ではいつも<br>
+          あの世界とここを繋ぐために<br>
+          あの世界の音楽が静かに<br>
+          ただ静かに、けれど絶えることなく<br>
+          流れている
+        </p>
+        <a href="./assets/banners/20261123092639.jpg" target="_blank" rel="noopener noreferrer">
+          <img src="./assets/banners/20261123092639.jpg" alt="全体">
+        </a>
+        <div class="chaos-sub-caption">全体</div>
+      </div>
+    </aside>
+
+    <!-- メイン＋右サイドバー -->
+    <main id="content">
+      <div id="content-inner">
+        <section id="wrapper">
+          <article class="entry">
+            <h2 class="entry-title"><a href="#">テスト記事：移行後の確認</a></h2>
+            <div class="entry-content">
+              <p>ここに本文と画像を配置していく。</p>
+            </div>
+          </article>
+        </section>
+
+        <aside id="box2">
+          <div class="hatena-module">
+            <div class="hatena-module-title">★ 相互導線 ★</div>
+            <p style="font-size: 11px; line-height: 1.5;">
+              <a href="../circle/">霧雨巡録社（表）</a>
+            </p>
+          </div>
+          <div class="hatena-module">
+            <div class="hatena-module-title">★ 感想箱 ★</div>
+            <p style="font-size: 11px; line-height: 1.5;">
+              <a href="./feedback.html">Googleフォームを開く</a>
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const targets = document.querySelectorAll(
+    "#title a, #blog-description, .banner-label, .entry-title, .entry-title a, .hatena-module-title, .chaos-title, h1, h2, h3, h4"
+  );
+
+  targets.forEach((el) => {
+    if (el.dataset.secondRedDone) return;
+    if (el.querySelector("h1, h2, h3, h4, .entry-title, .chaos-title")) return;
+
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue.trim().length > 0) textNodes.push(n);
+    }
+
+    let charCount = 0;
+    for (const node of textNodes) {
+      const chars = Array.from(node.nodeValue);
+      let rebuilt = "";
+      let painted = false;
+
+      for (const ch of chars) {
+        if (/\s/.test(ch)) {
+          rebuilt += ch;
+          continue;
+        }
+        charCount += 1;
+        if (charCount === 2 && !painted) {
+          rebuilt += `<span class="char-2nd">${ch}</span>`;
+          painted = true;
+        } else {
+          rebuilt += ch;
+        }
+      }
+
+      if (painted) {
+        const spanWrap = document.createElement("span");
+        spanWrap.innerHTML = rebuilt;
+        node.replaceWith(...spanWrap.childNodes);
+        break;
+      }
+    }
+    el.dataset.secondRedDone = "1";
+  });
+});
+</script>
+</body>
+</html>
