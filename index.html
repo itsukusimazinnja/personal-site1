@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>暮葉畏啓の趣味部屋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg-purple: #171021;
@@ -11,16 +14,15 @@
   --panel-mid: #10241c;
   --panel-head: #152e24;
   --border-brass: #8c734b;
-  --border-moss: #2b4a3d;
   --text-white: #ffffff;
-  --gold-muted: #c8b07a;
-  --vein-red: #4a0b14;
-  --font-mincho: "MS PMincho", "ＭＳ Ｐ明朝", "Yu Mincho", "Hiragino Mincho ProN", serif;
-  --font-gothic: "MS PGothic", "ＭＳ Ｐゴシック", "Osaka", sans-serif;
+  --vein-red: #a82433;
+  --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
+  --font-gothic: "Hiragino Kaku Gothic ProN", "Meiryo", "MS PGothic", sans-serif;
 }
 
 body {
   font-family: var(--font-mincho) !important;
+  font-weight: 400;
   background-color: var(--bg-purple) !important;
   background-image: none !important;
   color: var(--text-white) !important;
@@ -29,16 +31,16 @@ body {
   padding: 8px;
 }
 
-/* 荘厳なタイトル帯（トップ画像 IMG_2376.jpeg を背景に敷く） */
+/* 荘厳なタイトル帯 */
 #blog-title {
   position: relative;
   overflow: hidden;
   background:
     linear-gradient(180deg, rgba(11, 25, 20, 0.58) 0%, rgba(11, 25, 20, 0.78) 100%),
     url("./IMG_2376.jpeg") center / cover no-repeat !important;
-  border-top: 3px solid var(--border-brass) !important;
-  border-bottom: 3px solid var(--border-brass) !important;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(200, 176, 122, 0.35) !important;
+  border-top: 2px solid var(--border-brass) !important;
+  border-bottom: 2px solid var(--border-brass) !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9) !important;
   margin: 0 0 6px 0 !important;
   padding: 36px 12px 28px 12px !important;
   text-align: center;
@@ -46,15 +48,16 @@ body {
 
 #title {
   margin: 0 0 10px 0;
-  font-size: clamp(1.8rem, 4vw, 2.7rem);
-  font-weight: 700;
+  font-size: clamp(1.8rem, 4vw, 2.65rem);
+  font-weight: 400;
   font-family: var(--font-mincho) !important;
   line-height: 1.15;
 }
 
 #title a {
   font-family: var(--font-mincho) !important;
-  color: var(--gold-muted) !important;
+  font-weight: 400;
+  color: var(--text-white) !important;
   text-shadow:
     0 2px 0 #050a08,
     0 4px 12px rgba(0, 0, 0, 0.98),
@@ -65,6 +68,7 @@ body {
 
 #blog-description {
   font-family: var(--font-mincho) !important;
+  font-weight: 400;
   color: var(--text-white) !important;
   background-color: rgba(11, 25, 20, 0.86) !important;
   border-top: 1px solid var(--border-brass) !important;
@@ -73,7 +77,6 @@ body {
   display: inline-block;
   font-size: 0.9em;
   letter-spacing: 0.25em;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
 /* ヘッダー推薦バナー帯 */
@@ -82,15 +85,15 @@ body {
   margin: 0 0 6px 0;
   padding: 6px;
   background: var(--panel-deep);
-  border: 2px ridge var(--border-moss);
+  border: 1px solid var(--border-brass);
   line-height: 1;
 }
 
 .header-banner-strip .banner-label {
   font-family: var(--font-mincho) !important;
+  font-weight: 400;
   font-size: 11px;
-  color: var(--gold-muted);
-  font-weight: bold;
+  color: var(--text-white);
   margin-bottom: 5px;
 }
 
@@ -108,7 +111,7 @@ body {
   display: inline-block;
 }
 
-/* 3カラムレイアウト設定 */
+/* 3カラムレイアウト */
 #container-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -155,12 +158,19 @@ body {
   }
 }
 
-/* 記事ボックス（面板：かなり濃い緑） */
+/* 記事ボックス（本文だけゴシック体／枠はくすんだ金色） */
 .entry {
   background-color: var(--panel-mid) !important;
-  border: 3px ridge var(--border-moss) !important;
+  border: 1px solid var(--border-brass) !important;
   padding: 8px 10px !important;
   margin: 0 0 8px 0 !important;
+}
+
+.entry-meta {
+  font-family: var(--font-mincho) !important;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 6px;
 }
 
 .entry-content,
@@ -175,29 +185,32 @@ body {
 .entry-content p {
   margin: 0 0 6px 0 !important;
   padding: 0 !important;
-  line-height: 1.45 !important;
+  line-height: 1.55 !important;
 }
 
 .entry-title {
   font-family: var(--font-mincho) !important;
+  font-weight: 400;
   background: linear-gradient(90deg, #091410 0%, #162e24 100%) !important;
-  border-left: 6px solid var(--border-brass) !important;
-  border-bottom: 2px solid #050b09 !important;
+  border-left: 4px solid var(--border-brass) !important;
+  border-top: 1px solid rgba(140, 115, 75, 0.45) !important;
+  border-right: 1px solid rgba(140, 115, 75, 0.45) !important;
+  border-bottom: 1px solid var(--border-brass) !important;
   padding: 4px 8px !important;
   margin: 0 0 6px 0 !important;
-  font-size: 1.15em !important;
+  font-size: 1.12em !important;
 }
 
 .entry-title a {
   font-family: var(--font-mincho) !important;
-  color: var(--gold-muted) !important;
+  font-weight: 400;
+  color: var(--text-white) !important;
   text-decoration: none !important;
 }
 
 .entry-content a {
   color: var(--text-white) !important;
   text-decoration: underline !important;
-  background-color: transparent !important;
 }
 
 .entry-content a:hover {
@@ -206,11 +219,28 @@ body {
   text-decoration: none !important;
 }
 
-/* サイドバーと左枠（面板：かなり濃い緑／2文字目赤は対象外） */
+.entry-monologue {
+  margin-top: 10px !important;
+  padding: 6px 8px !important;
+  background-color: var(--panel-deep) !important;
+  border-left: 3px solid var(--border-brass) !important;
+  border-top: 1px solid rgba(140, 115, 75, 0.4) !important;
+  border-right: 1px solid rgba(140, 115, 75, 0.4) !important;
+  border-bottom: 1px solid rgba(140, 115, 75, 0.4) !important;
+}
+
+.entry-monologue-label {
+  font-family: var(--font-mincho) !important;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-bottom: 4px !important;
+}
+
+/* サイドバーと左枠（枠はくすんだ金色） */
 .hatena-module,
 .chaos-box {
   background-color: var(--panel-deep) !important;
-  border: 2px groove var(--border-moss) !important;
+  border: 1px solid var(--border-brass) !important;
   padding: 6px !important;
   margin: 0 0 8px 0 !important;
   color: var(--text-white) !important;
@@ -220,8 +250,9 @@ body {
 .hatena-module-title,
 .chaos-title {
   font-family: var(--font-mincho) !important;
+  font-weight: 400;
   background-color: var(--panel-head) !important;
-  color: var(--gold-muted) !important;
+  color: var(--text-white) !important;
   border: 1px solid var(--border-brass) !important;
   padding: 2px 4px !important;
   font-size: 0.9em !important;
@@ -236,6 +267,7 @@ body {
   color: var(--text-white) !important;
   margin: 0 !important;
   padding: 0 !important;
+  font-weight: 400;
 }
 
 .chaos-box img {
@@ -249,13 +281,62 @@ body {
 
 .chaos-sub-caption {
   font-family: var(--font-mincho) !important;
-  color: var(--gold-muted) !important;
+  color: var(--text-white) !important;
   font-size: 10px !important;
   margin-top: 4px !important;
-  font-weight: bold;
 }
 
-/* タイトル・記事見出しの2文字目だけ静脈血の暗赤 */
+/* カテゴリー一覧 & 記事一覧（最新順） */
+.category-list,
+.archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  font-size: 12px;
+}
+
+.category-list li,
+.archive-list li {
+  margin-bottom: 4px;
+}
+
+.category-btn,
+.archive-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--panel-mid);
+  color: var(--text-white);
+  border: 1px solid rgba(140, 115, 75, 0.55);
+  padding: 4px 6px;
+  font-family: var(--font-mincho);
+  font-size: 11px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.archive-btn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.archive-date {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.category-btn:hover,
+.category-btn.is-active,
+.archive-btn:hover,
+.archive-btn.is-active {
+  background: var(--panel-head);
+  border-color: var(--border-brass);
+}
+
+/* タイトル・記事見出しの2文字目だけ暗赤 */
 .char-2nd {
   color: var(--vein-red) !important;
 }
@@ -271,7 +352,7 @@ body {
 }
 ::-webkit-scrollbar-thumb {
   background: #142b22;
-  border: 2px outset var(--border-brass);
+  border: 1px solid var(--border-brass);
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #1e4033;
@@ -279,13 +360,6 @@ body {
 
 #left-chaos-bar a:hover,
 .entry-content a:hover {
-  position: relative;
-  top: 1px;
-  left: 1px;
-}
-
-.retro-clap-btn:active {
-  border-style: inset !important;
   position: relative;
   top: 1px;
   left: 1px;
@@ -420,19 +494,24 @@ body {
     <main id="content">
       <div id="content-inner">
         <section id="wrapper">
-          <article class="entry">
-            <h2 class="entry-title"><a href="#">テスト記事：移行後の確認</a></h2>
-            <div class="entry-content">
-              <p>ここに本文と画像を配置していく。</p>
-            </div>
-          </article>
+          <div id="entries-container"></div>
         </section>
 
         <aside id="box2">
           <div class="hatena-module">
+            <div class="hatena-module-title">★ カテゴリー一覧 ★</div>
+            <ul id="category-list" class="category-list"></ul>
+          </div>
+
+          <div class="hatena-module">
+            <div class="hatena-module-title">★ 記事一覧（最新順） ★</div>
+            <ul id="archive-list" class="archive-list"></ul>
+          </div>
+
+          <div class="hatena-module">
             <div class="hatena-module-title">★ 異世界 ★</div>
             <p style="font-size: 11px; line-height: 1.5;">
-              <a href="../circle/">霧雨巡録社</a>
+              <a href="https://itsukusimazinnja.github.io/kuroha08/index.html" target="_blank" rel="noopener noreferrer">霧雨巡録社</a>
             </p>
           </div>
         </aside>
@@ -441,11 +520,25 @@ body {
   </div>
 
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const targets = document.querySelectorAll(
-    "#title a, .entry-title, .entry-title a, h1, h2"
-  );
+const FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_tZyUgqvJiiIRoxBdRyr1X-bSOE1ixcHwZ3jp5I1mqrWtBnQE7oimk0LQQZ5Sqn0IMoQLMvge95iy/pub?output=csv";
 
+const FIXED_CATEGORIES = [
+  "ストライクウィッチーズ",
+  "魔法少女リリカルなのは",
+  "東方Project",
+  "Key",
+  "日常系作品",
+  "同人系",
+  "ラブライブ",
+  "その他"
+];
+
+let allPosts = [];
+let activeCategory = "すべて";
+let selectedPostId = null;
+
+function paintSecondCharRed() {
+  const targets = document.querySelectorAll("#title a, .entry-title, .entry-title a, h1, h2");
   targets.forEach((el) => {
     if (el.dataset.secondRedDone) return;
     if (el.querySelector("h1, h2, .entry-title")) return;
@@ -462,12 +555,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const chars = Array.from(node.nodeValue);
       let rebuilt = "";
       let painted = false;
-
       for (const ch of chars) {
-        if (/\s/.test(ch)) {
-          rebuilt += ch;
-          continue;
-        }
+        if (/\s/.test(ch)) { rebuilt += ch; continue; }
         charCount += 1;
         if (charCount === 2 && !painted) {
           rebuilt += `<span class="char-2nd">${ch}</span>`;
@@ -476,7 +565,6 @@ document.addEventListener("DOMContentLoaded", () => {
           rebuilt += ch;
         }
       }
-
       if (painted) {
         const spanWrap = document.createElement("span");
         spanWrap.innerHTML = rebuilt;
@@ -486,7 +574,207 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     el.dataset.secondRedDone = "1";
   });
-});
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function normalizeDriveImageUrl(rawUrl) {
+  if (!rawUrl) return "";
+  const url = rawUrl.trim();
+  const idMatch = url.match(/[-\w]{25,}/);
+  if (url.includes("drive.google.com") && idMatch) {
+    return `https://drive.google.com/thumbnail?id=${idMatch[0]}&sz=w1000`;
+  }
+  return url;
+}
+
+function parseDateValue(dateStr) {
+  if (!dateStr) return 0;
+  const cleaned = dateStr.replace(/\//g, "-").trim();
+  const t = Date.parse(cleaned);
+  return isNaN(t) ? 0 : t;
+}
+
+function formatJapaneseDate(dateStr) {
+  if (!dateStr) return "";
+  const cleaned = dateStr.replace(/\//g, "-").trim();
+  const m = cleaned.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) {
+    return `${m[1]}年${Number(m[2])}月${Number(m[3])}日`;
+  }
+  return dateStr;
+}
+
+function parseCsvRows(csvText) {
+  const rows = [];
+  let row = [], val = "", inQuotes = false;
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i], next = csvText[i + 1];
+    if (inQuotes && ch === '"' && next === '"') { val += '"'; i++; }
+    else if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === "," && !inQuotes) { row.push(val); val = ""; }
+    else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && next === "\n") i++;
+      row.push(val); rows.push(row); row = []; val = "";
+    } else { val += ch; }
+  }
+  if (val.length || row.length) { row.push(val); rows.push(row); }
+  const headers = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(c => c.trim())).map((r, idx) => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (r[i] || "").trim());
+    const rawDate = obj["日付"] || obj["タイムスタンプ"] || "";
+    return {
+      id: `post-${idx}`,
+      title: obj["記事のタイトル"] || "無題",
+      dateRaw: rawDate,
+      dateDisplay: formatJapaneseDate(rawDate),
+      dateSort: parseDateValue(rawDate),
+      category: (obj["カテゴリー"] || "その他").trim(),
+      image: normalizeDriveImageUrl(obj["挿入したい画像"] || ""),
+      body: obj["本文"] || "",
+      monologue: obj["独白"] || ""
+    };
+  });
+}
+
+function renderCategories() {
+  const ul = document.getElementById("category-list");
+  const counts = {};
+  FIXED_CATEGORIES.forEach(c => counts[c] = 0);
+  allPosts.forEach(p => {
+    const cat = p.category || "その他";
+    counts[cat] = (counts[cat] || 0) + 1;
+  });
+
+  const cats = ["すべて", ...FIXED_CATEGORIES];
+  ul.innerHTML = cats.map(cat => {
+    const count = cat === "すべて" ? allPosts.length : (counts[cat] || 0);
+    const activeClass = (activeCategory === cat && selectedPostId === null) ? "is-active" : "";
+    return `<li><button type="button" class="category-btn ${activeClass}" data-cat="${escapeHtml(cat)}"><span>${escapeHtml(cat)}</span><span>${count}</span></button></li>`;
+  }).join("");
+
+  ul.querySelectorAll(".category-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCategory = btn.dataset.cat;
+      selectedPostId = null;
+      renderCategories();
+      renderArchive();
+      renderEntries();
+    });
+  });
+}
+
+function renderArchive() {
+  const ul = document.getElementById("archive-list");
+  if (!allPosts.length) {
+    ul.innerHTML = `<li style="font-size:11px;opacity:0.8;">記事はまだありません</li>`;
+    return;
+  }
+
+  ul.innerHTML = allPosts.map(post => {
+    const activeClass = selectedPostId === post.id ? "is-active" : "";
+    return `
+      <li>
+        <button type="button" class="archive-btn ${activeClass}" data-id="${escapeHtml(post.id)}">
+          <span>${escapeHtml(post.title)}</span>
+          <span class="archive-date">${escapeHtml(post.dateDisplay || "日付未設定")}</span>
+        </button>
+      </li>
+    `;
+  }).join("");
+
+  ul.querySelectorAll(".archive-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.id;
+      selectedPostId = (selectedPostId === id) ? null : id;
+      renderCategories();
+      renderArchive();
+      renderEntries();
+    });
+  });
+}
+
+function renderEntries() {
+  const container = document.getElementById("entries-container");
+  let filtered = allPosts;
+
+  if (selectedPostId) {
+    filtered = allPosts.filter(p => p.id === selectedPostId);
+  } else if (activeCategory !== "すべて") {
+    filtered = allPosts.filter(p => p.category === activeCategory);
+  }
+
+  if (!filtered.length) {
+    container.innerHTML = `
+      <article class="entry">
+        <h2 class="entry-title">該当記事なし</h2>
+        <div class="entry-content"><p>このカテゴリーの記事はまだ投稿されていません。</p></div>
+      </article>
+    `;
+    paintSecondCharRed();
+    return;
+  }
+
+  container.innerHTML = filtered.map(post => {
+    const paragraphs = escapeHtml(post.body)
+      .split(/\r?\n/)
+      .filter(line => line.trim() !== "")
+      .map(line => `<p>${line}</p>`)
+      .join("");
+
+    const imgHtml = post.image
+      ? `<p><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" style="max-width:100%;height:auto;border:1px solid var(--border-brass);"></p>`
+      : "";
+
+    const monologueHtml = post.monologue.trim()
+      ? `
+        <div class="entry-monologue">
+          <div class="entry-monologue-label">独白</div>
+          ${escapeHtml(post.monologue).split(/\r?\n/).filter(l => l.trim() !== "").map(l => `<p>${l}</p>`).join("")}
+        </div>
+      `
+      : "";
+
+    return `
+      <article class="entry">
+        <h2 class="entry-title"><a href="#${escapeHtml(post.id)}">${escapeHtml(post.title)}</a></h2>
+        <div class="entry-meta">カテゴリー：${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</div>
+        <div class="entry-content">
+          ${imgHtml}
+          ${paragraphs}
+          ${monologueHtml}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".entry-title").forEach(el => delete el.dataset.secondRedDone);
+  paintSecondCharRed();
+}
+
+async function loadPosts() {
+  try {
+    const res = await fetch(FEED_URL);
+    const text = await res.text();
+    const parsed = parseCsvRows(text);
+    allPosts = parsed.sort((a, b) => b.dateSort - a.dateSort);
+  } catch (e) {
+    allPosts = [];
+  }
+  renderCategories();
+  renderArchive();
+  renderEntries();
+  paintSecondCharRed();
+}
+
+document.addEventListener("DOMContentLoaded", loadPosts);
 </script>
 </body>
 </html>
