@@ -584,14 +584,34 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function normalizeDriveImageUrl(rawUrl) {
+function extractDriveFileId(rawUrl) {
   if (!rawUrl) return "";
-  const url = rawUrl.trim();
-  const idMatch = url.match(/[-\w]{25,}/);
-  if (url.includes("drive.google.com") && idMatch) {
-    return `https://drive.google.com/thumbnail?id=${idMatch[0]}&sz=w1000`;
-  }
-  return url;
+  const idParam = rawUrl.match(/[?&]id=([-\w]{10,})/);
+  if (idParam) return idParam[1];
+  const pathMatch = rawUrl.match(/\/d\/([-\w]{10,})/);
+  if (pathMatch) return pathMatch[1];
+  const fallback = rawUrl.match(/[-\w]{25,}/);
+  return fallback ? fallback[0] : "";
+}
+
+function parseImageItems(rawValue) {
+  if (!rawValue) return [];
+  const parts = String(rawValue)
+    .split(/[\r\n,]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  return parts.map(raw => {
+    const isDrive = raw.includes("drive.google.com") || raw.includes("googleusercontent.com");
+    const fileId = isDrive ? extractDriveFileId(raw) : "";
+    const src = fileId
+      ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200`
+      : raw;
+    const viewUrl = fileId
+      ? `https://drive.google.com/file/d/${fileId}/view`
+      : raw;
+    return { src, viewUrl };
+  });
 }
 
 function parseDateValue(dateStr) {
@@ -637,7 +657,7 @@ function parseCsvRows(csvText) {
       dateDisplay: formatJapaneseDate(rawDate),
       dateSort: parseDateValue(rawDate),
       category: (obj["カテゴリー"] || "その他").trim(),
-      image: normalizeDriveImageUrl(obj["挿入したい画像"] || ""),
+      images: parseImageItems(obj["挿入したい画像"] || ""),
       body: obj["本文"] || "",
       monologue: obj["独白"] || ""
     };
@@ -729,8 +749,14 @@ function renderEntries() {
       .map(line => `<p>${line}</p>`)
       .join("");
 
-    const imgHtml = post.image
-      ? `<p><img src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" style="max-width:100%;height:auto;border:1px solid var(--border-brass);"></p>`
+    const imgHtml = (post.images && post.images.length)
+      ? post.images.map(item => `
+          <p class="entry-img-wrap">
+            <a href="${escapeHtml(item.viewUrl)}" target="_blank" rel="noopener noreferrer">
+              <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;height:auto;border:1px solid var(--border-brass);" onerror="this.closest('.entry-img-wrap').innerHTML='<a href=\\'${escapeHtml(item.viewUrl)}\\' target=\\'_blank\\' rel=\\'noopener noreferrer\\'>画像を表示できないためGoogleドライブで開く</a>';">
+            </a>
+          </p>
+        `).join("")
       : "";
 
     const monologueHtml = post.monologue.trim()
