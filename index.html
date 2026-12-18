@@ -3,42 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>暮葉畏啓のログ（霧雨巡録社・裏）</title>
+<title>暮葉畏啓の趣味部屋</title>
 <style>
-/* =========================================
-   深淵緑×桜白 ＋ 2文字目赤見出し ＋ 詰め詰め3カラム
-   ========================================= */
-
 :root {
-  --bg-void: #07110d;
-  --bg-dot: #0f2119;
-  --bg-panel: #0c1914;
-  --bg-card: #10211a;
-  --bg-heading: #162b22;
+  --bg-purple: #171021;
+  --bg-panel: #120c1a;
+  --bg-card: #1b1326;
+  --bg-heading: #241833;
   --border-brass: #8c734b;
-  --border-moss: #355245;
-  --text-sakura: #f5e6e8;
-  --text-sakura-muted: #d8c3c7;
-  --accent-red: #e04848;
-  --link-sakura: #ffc2cc;
+  --border-plum: #4d3b63;
+  --text-white: #ffffff;
+  --vein-red: #5c111c;
+  --font-mincho: "MS PMincho", "ＭＳ Ｐ明朝", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --font-gothic: "MS PGothic", "ＭＳ Ｐゴシック", "Osaka", sans-serif;
 }
 
-/* 1. 全体の背景・基本文字色 */
 body {
-  font-family: "MS PGothic", "ＭＳ Ｐゴシック", "Osaka", sans-serif !important;
-  background-color: var(--bg-void) !important;
-  background-image:
-    radial-gradient(var(--bg-dot) 1px, transparent 1px),
-    radial-gradient(var(--bg-dot) 1px, var(--bg-void) 1px) !important;
-  background-size: 20px 20px !important;
-  background-position: 0 0, 10px 10px !important;
-  color: var(--text-sakura) !important;
+  font-family: var(--font-mincho) !important;
+  background-color: var(--bg-purple) !important;
+  background-image: none !important;
+  color: var(--text-white) !important;
   letter-spacing: 0.03em;
   margin: 0;
   padding: 8px;
 }
 
-/* 2. ブログタイトル */
 #blog-title {
   background-color: var(--bg-panel) !important;
   border: 4px ridge var(--border-brass) !important;
@@ -51,20 +40,21 @@ body {
 #title {
   margin: 0 0 4px 0;
   font-size: 1.4em;
+  font-family: var(--font-mincho) !important;
 }
 
 #title a {
-  font-family: "MS PMincho", "ＭＳ Ｐ明朝", "Yu Mincho", serif !important;
-  color: var(--text-sakura) !important;
+  font-family: var(--font-mincho) !important;
+  color: var(--text-white) !important;
   text-shadow: 2px 2px 3px #000000 !important;
   letter-spacing: 0.08em !important;
   text-decoration: none !important;
 }
 
 #blog-description {
-  font-family: "MS PMincho", "ＭＳ Ｐ明朝", serif !important;
-  color: var(--text-sakura-muted) !important;
-  background-color: rgba(7, 17, 13, 0.9) !important;
+  font-family: var(--font-mincho) !important;
+  color: var(--text-white) !important;
+  background-color: rgba(18, 12, 26, 0.92) !important;
   border-top: 1px solid var(--border-brass) !important;
   border-bottom: 1px solid var(--border-brass) !important;
   padding: 3px 12px !important;
@@ -72,7 +62,6 @@ body {
   font-size: 0.85em;
 }
 
-/* ヘッダー推薦バナー帯 */
 .header-banner-strip {
   text-align: center;
   margin: 0 0 6px 0;
@@ -83,8 +72,9 @@ body {
 }
 
 .header-banner-strip .banner-label {
+  font-family: var(--font-mincho) !important;
   font-size: 11px;
-  color: #b59e48;
+  color: var(--text-white);
   font-weight: bold;
   margin-bottom: 5px;
 }
@@ -103,7 +93,6 @@ body {
   display: inline-block;
 }
 
-/* 3. 3カラムレイアウト設定 */
 #container-inner {
   max-width: 1200px;
   margin: 0 auto;
@@ -150,10 +139,9 @@ body {
   }
 }
 
-/* 4. 記事ボックス */
 .entry {
   background-color: var(--bg-card) !important;
-  border: 3px ridge var(--border-moss) !important;
+  border: 3px ridge var(--border-plum) !important;
   padding: 8px 10px !important;
   margin: 0 0 8px 0 !important;
 }
@@ -163,7 +151,8 @@ body {
 .entry-content div,
 .entry-content span,
 .entry-content li {
-  color: var(--text-sakura) !important;
+  font-family: var(--font-gothic) !important;
+  color: var(--text-white) !important;
 }
 
 .entry-content p {
@@ -173,46 +162,48 @@ body {
 }
 
 .entry-title {
-  background: linear-gradient(90deg, #0e1d17 0%, #1d382d 100%) !important;
+  font-family: var(--font-mincho) !important;
+  background: linear-gradient(90deg, #160e21 0%, #2c1c40 100%) !important;
   border-left: 6px solid var(--border-brass) !important;
-  border-bottom: 2px solid #060d0a !important;
+  border-bottom: 2px solid #0b0712 !important;
   padding: 4px 8px !important;
   margin: 0 0 6px 0 !important;
   font-size: 1.1em !important;
 }
 
 .entry-title a {
-  color: var(--text-sakura) !important;
+  font-family: var(--font-mincho) !important;
+  color: var(--text-white) !important;
   text-decoration: none !important;
 }
 
 .entry-content a {
-  color: var(--link-sakura) !important;
+  color: var(--text-white) !important;
   text-decoration: underline !important;
   background-color: transparent !important;
 }
 
 .entry-content a:hover {
-  color: #ffffff !important;
-  background-color: #2c151b !important;
+  color: var(--text-white) !important;
+  background-color: var(--vein-red) !important;
   text-decoration: none !important;
 }
 
-/* 5. サイドバーと左枠 */
 .hatena-module,
 .chaos-box {
   background-color: var(--bg-panel) !important;
-  border: 2px groove var(--border-moss) !important;
+  border: 2px groove var(--border-plum) !important;
   padding: 6px !important;
   margin: 0 0 8px 0 !important;
-  color: var(--text-sakura) !important;
+  color: var(--text-white) !important;
   text-align: center;
 }
 
 .hatena-module-title,
 .chaos-title {
+  font-family: var(--font-mincho) !important;
   background-color: var(--bg-heading) !important;
-  color: var(--text-sakura) !important;
+  color: var(--text-white) !important;
   border: 1px solid var(--border-brass) !important;
   padding: 2px 4px !important;
   font-size: 0.9em !important;
@@ -222,7 +213,7 @@ body {
 
 .chaos-box p,
 .chaos-box div {
-  color: var(--text-sakura) !important;
+  color: var(--text-white) !important;
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -237,32 +228,31 @@ body {
 }
 
 .chaos-sub-caption {
-  color: #9bb8aa !important;
+  font-family: var(--font-mincho) !important;
+  color: var(--text-white) !important;
   font-size: 10px !important;
   margin-top: 4px !important;
   font-weight: bold;
 }
 
-/* 見出し2文字目の赤色 */
 .char-2nd {
-  color: var(--accent-red) !important;
+  color: var(--vein-red) !important;
 }
 
-/* スクロールバー・触覚演出 */
 ::-webkit-scrollbar {
   width: 12px;
   height: 12px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-void);
+  background: var(--bg-purple);
   border-left: 1px solid var(--border-brass);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1b3329;
+  background: #2b1d3d;
   border: 2px outset var(--border-brass);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #294d3e;
+  background: #3d2a57;
 }
 
 #left-chaos-bar a:hover,
@@ -282,34 +272,31 @@ body {
 </head>
 <body>
 
-  <!-- ヘッダー帯 -->
   <header id="blog-title">
-    <h1 id="title"><a href="./index.html">暮葉畏啓のログ</a></h1>
-    <div id="blog-description">霧雨巡録社・裏／西宮の夜と記録</div>
+    <h1 id="title"><a href="./index.html">暮葉畏啓の趣味部屋</a></h1>
+    <div id="blog-description">手記</div>
   </header>
 
-  <!-- 推薦・リンクバナー帯（入れ子バグ修正済み） -->
   <div class="header-banner-strip">
-    <div class="banner-label">★ 推薦・リンクバナー ★</div>
+    <div class="banner-label">★ リンク達 ★</div>
     <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
-      <img src="./assets/banners/20261118171837.jpg" alt="推薦バナー1">
+      <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171837.jpg" alt="推薦バナー1">
     </a>
     <a href="https://w-witch.jp/strike_witches-rtb/character/" target="_blank" rel="noopener noreferrer">
-      <img src="./assets/banners/20261218202317.gif" alt="ストライクウィッチーズ キャラクター">
+      <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261218/20261218202317.gif" alt="ストライクウィッチーズ キャラクター">
     </a>
     <a href="https://ch.nicovideo.jp/luminous-ch" target="_blank" rel="noopener noreferrer">
-      <img src="./assets/banners/20261118171759.jpg" alt="ルミナスちゃんねる">
+      <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171759.jpg" alt="ルミナスちゃんねる">
     </a>
     <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
-      <img src="./assets/banners/20261118171818.jpg" alt="推薦バナー2">
+      <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171818.jpg" alt="推薦バナー2">
     </a>
     <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
-      <img src="./assets/banners/20261118171808.jpg" alt="ワールドウィッチーズ">
+      <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171808.jpg" alt="ワールドウィッチーズ">
     </a>
   </div>
 
   <div id="container-inner">
-    <!-- 左側のカオス枠 -->
     <aside id="left-chaos-bar">
       <div class="chaos-box">
         <div class="chaos-title">★ 挨拶 ★</div>
@@ -348,16 +335,16 @@ body {
 
       <div class="chaos-box">
         <div class="chaos-title">★ エ〜ラ〜 ★</div>
-        <a href="#" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261118171737.gif" alt="era">
+        <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171737.gif" alt="era">
         </a>
         <div style="font-size: 11px;">▲era▲</div>
       </div>
 
       <div class="chaos-box">
         <div class="chaos-title">★ エ〜ラ〜 ★</div>
-        <a href="#" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261218202312.gif" alt="yoshika">
+        <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261218/20261218202312.gif" alt="yoshika">
         </a>
         <div style="font-size: 11px;">▲yoshika▲</div>
       </div>
@@ -376,24 +363,24 @@ body {
       <div class="chaos-box">
         <div class="chaos-title">★ 布教バナー ★</div>
         <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261118171837.jpg" alt="布教バナー1">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171837.jpg" alt="布教バナー1">
         </a>
         <a href="https://ch.nicovideo.jp/luminous-ch" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261118171759.jpg" alt="布教バナー2">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171759.jpg" alt="布教バナー2">
         </a>
         <a href="https://www.onsen.ag/program/lnaf/" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261118171818.jpg" alt="布教バナー3">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171818.jpg" alt="布教バナー3">
         </a>
         <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261118171808.jpg" alt="布教バナー4">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261118/20261118171808.jpg" alt="布教バナー4">
         </a>
         <a href="https://w-witch.jp/" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261218202317.gif" alt="布教バナー5">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261218/20261218202317.gif" alt="布教バナー5">
         </a>
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 暮葉畏啓の趣味部屋★</div>
+        <div class="chaos-title">★ 幻想世界への手引き　★</div>
         <p style="font-size: 11px; line-height: 1.4; margin-bottom: 4px !important;">
           この部屋ではいつも<br>
           あの世界とここを繋ぐために<br>
@@ -401,14 +388,13 @@ body {
           ただ静かに、けれど絶えることなく<br>
           流れている
         </p>
-        <a href="./assets/banners/20261123092639.jpg" target="_blank" rel="noopener noreferrer">
-          <img src="./assets/banners/20261123092639.jpg" alt="全体">
+        <a href="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261123/20261123092639.jpg" target="_blank" rel="noopener noreferrer">
+          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261123/20261123092639.jpg" alt="全体">
         </a>
         <div class="chaos-sub-caption">全体</div>
       </div>
     </aside>
 
-    <!-- メイン＋右サイドバー -->
     <main id="content">
       <div id="content-inner">
         <section id="wrapper">
@@ -422,17 +408,12 @@ body {
 
         <aside id="box2">
           <div class="hatena-module">
-            <div class="hatena-module-title">★ 相互導線 ★</div>
+            <div class="hatena-module-title">★ 異世界 ★</div>
             <p style="font-size: 11px; line-height: 1.5;">
-              <a href="../circle/">霧雨巡録社（表）</a>
+              <a href="../circle/">霧雨巡録社</a>
             </p>
           </div>
-          <div class="hatena-module">
-            <div class="hatena-module-title">★ 感想箱 ★</div>
-            <p style="font-size: 11px; line-height: 1.5;">
-              <a href="./feedback.html">Googleフォームを開く</a>
-            </p>
-          </div>
+         
         </aside>
       </div>
     </main>
