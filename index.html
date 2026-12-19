@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="pU_1-REgZFE0QugzuVdcDC7bN4WKrmn1bkXKmiTzoS4" />
 <title>暮葉畏啓の趣味部屋</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,12 +20,16 @@
   --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif;
   --font-gothic: "Hiragino Kaku Gothic ProN", "Meiryo", "MS PGothic", sans-serif;
 }
-<meta name="google-site-verification" content="pU_1-REgZFE0QugzuVdcDC7bN4WKrmn1bkXKmiTzoS4" />
+
+html,
+body {
+  background-color: var(--bg-purple) !important;
+  background-image: none !important;
+}
+
 body {
   font-family: var(--font-mincho) !important;
   font-weight: 400;
-  background-color: var(--bg-purple) !important;
-  background-image: none !important;
   color: var(--text-white) !important;
   letter-spacing: 0.03em;
   margin: 0;
@@ -37,8 +41,8 @@ body {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(11, 25, 20, 0.58) 0%, rgba(11, 25, 20, 0.78) 100%),
-    url("./IMG_2376.jpeg") center / cover no-repeat !important;
+    linear-gradient(180deg, rgba(11, 25, 20, 0.48) 0%, rgba(11, 25, 20, 0.68) 100%),
+    url("https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg") center / cover no-repeat !important;
   border-top: 2px solid var(--border-brass) !important;
   border-bottom: 2px solid var(--border-brass) !important;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9) !important;
@@ -237,7 +241,7 @@ body {
   margin-bottom: 4px !important;
 }
 
-/* サイドバーと左枠（枠はくすんだ金色） */
+/* サイドバーと左枠（外枠はくすんだ金色） */
 .hatena-module,
 .chaos-box {
   background-color: var(--panel-deep) !important;
@@ -254,11 +258,19 @@ body {
   font-weight: 400;
   background-color: var(--panel-head) !important;
   color: var(--text-white) !important;
-  border: 1px solid var(--border-brass) !important;
   padding: 2px 4px !important;
   font-size: 0.9em !important;
   text-align: center;
   margin: 0 0 6px 0 !important;
+}
+
+.hatena-module-title {
+  border: 1px solid var(--border-brass) !important;
+}
+
+/* 左サイドバー見出しの枠線は消す */
+.chaos-title {
+  border: none !important;
 }
 
 .chaos-box p,
@@ -337,7 +349,12 @@ body {
   border-color: var(--border-brass);
 }
 
-/* タイトル・記事見出しの2文字目だけ暗赤 */
+/* ★マークをくすんだ金色に */
+.star-brass {
+  color: var(--border-brass) !important;
+}
+
+/* タイトル・記事見出しの指定文字だけ暗赤 */
 .char-2nd {
   color: var(--vein-red) !important;
 }
@@ -538,11 +555,24 @@ let allPosts = [];
 let activeCategory = "すべて";
 let selectedPostId = null;
 
-function paintSecondCharRed() {
+function paintStarsBrass() {
+  const starTargets = document.querySelectorAll(".banner-label, .chaos-title, .hatena-module-title");
+  starTargets.forEach((el) => {
+    if (el.dataset.starsPainted) return;
+    el.innerHTML = el.innerHTML.replace(/★/g, '<span class="star-brass">★</span>');
+    el.dataset.starsPainted = "1";
+  });
+}
+
+function paintAccentCharRed() {
   const targets = document.querySelectorAll("#title a, .entry-title, .entry-title a, h1, h2");
   targets.forEach((el) => {
     if (el.dataset.secondRedDone) return;
     if (el.querySelector("h1, h2, .entry-title")) return;
+
+    const fullText = (el.textContent || "").trim();
+    const isEntryTitle = el.classList.contains("entry-title") || !!el.closest(".entry-title");
+    const targetIndex = (isEntryTitle && fullText.startsWith("【")) ? 3 : 2;
 
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const textNodes = [];
@@ -559,7 +589,7 @@ function paintSecondCharRed() {
       for (const ch of chars) {
         if (/\s/.test(ch)) { rebuilt += ch; continue; }
         charCount += 1;
-        if (charCount === 2 && !painted) {
+        if (charCount === targetIndex && !painted) {
           rebuilt += `<span class="char-2nd">${ch}</span>`;
           painted = true;
         } else {
@@ -739,7 +769,7 @@ function renderEntries() {
         <div class="entry-content"><p>このカテゴリーの記事はまだ投稿されていません。</p></div>
       </article>
     `;
-    paintSecondCharRed();
+    paintAccentCharRed();
     return;
   }
 
@@ -783,7 +813,7 @@ function renderEntries() {
   }).join("");
 
   document.querySelectorAll(".entry-title").forEach(el => delete el.dataset.secondRedDone);
-  paintSecondCharRed();
+  paintAccentCharRed();
 }
 
 async function loadPosts() {
@@ -795,10 +825,11 @@ async function loadPosts() {
   } catch (e) {
     allPosts = [];
   }
+  paintStarsBrass();
   renderCategories();
   renderArchive();
   renderEntries();
-  paintSecondCharRed();
+  paintAccentCharRed();
 }
 
 document.addEventListener("DOMContentLoaded", loadPosts);
