@@ -36,12 +36,12 @@ body {
   padding: 8px;
 }
 
-/* 荘厳なタイトル帯（枠線はここだけ残す） */
+/* 荘厳なタイトル帯（枠線はここだけ残す／暗幕を薄くしてイラストを明るく） */
 #blog-title {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(11, 25, 20, 0.48) 0%, rgba(11, 25, 20, 0.68) 100%),
+    linear-gradient(180deg, rgba(11, 25, 20, 0.16) 0%, rgba(11, 25, 20, 0.34) 100%),
     url("https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg") center / cover no-repeat !important;
   border-top: 2px solid var(--border-brass) !important;
   border-bottom: 2px solid var(--border-brass) !important;
@@ -66,7 +66,7 @@ body {
   text-shadow:
     0 2px 0 #050a08,
     0 4px 12px rgba(0, 0, 0, 0.98),
-    0 0 22px rgba(0, 0, 0, 0.95) !important;
+    0 0 24px rgba(0, 0, 0, 0.98) !important;
   letter-spacing: 0.16em !important;
   text-decoration: none !important;
 }
@@ -75,7 +75,7 @@ body {
   font-family: var(--font-mincho) !important;
   font-weight: 400;
   color: var(--text-white) !important;
-  background-color: rgba(11, 25, 20, 0.86) !important;
+  background-color: rgba(11, 25, 20, 0.88) !important;
   border: none !important;
   padding: 3px 18px !important;
   display: inline-block;
@@ -183,7 +183,7 @@ body {
 .entry-content span,
 .entry-content li {
   font-family: var(--font-gothic) !important;
-  font-size: 0.8em !important;
+  font-size: 0.9em !important;
   color: var(--text-white) !important;
 }
 
@@ -257,6 +257,11 @@ body {
   font-size: 0.9em !important;
   text-align: center;
   margin: 0 0 6px 0 !important;
+}
+
+.hatena-module-title {
+  font-size: 0.8em !important;
+  white-space: nowrap !important;
 }
 
 .chaos-box p,
