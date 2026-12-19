@@ -554,6 +554,11 @@ let allPosts = [];
 let activeCategory = "すべて";
 let selectedPostId = null;
 
+function replaceAuthorName(str) {
+  if (!str) return "";
+  return String(str).replaceAll("暮葉畏啓", "奏啓");
+}
+
 function paintStarsBrass() {
   const starTargets = document.querySelectorAll(".banner-label, .chaos-title, .hatena-module-title");
   starTargets.forEach((el) => {
@@ -692,14 +697,14 @@ function parseCsvRows(csvText) {
     const rawDate = obj["日付"] || obj["タイムスタンプ"] || "";
     return {
       id: `post-${idx}`,
-      title: obj["記事のタイトル"] || "無題",
+      title: replaceAuthorName(obj["記事のタイトル"] || "無題"),
       dateRaw: rawDate,
       dateDisplay: formatJapaneseDate(rawDate),
       dateSort: parseDateValue(rawDate),
       category: (obj["カテゴリー"] || "その他").trim(),
       images: parseImageItems(obj["挿入したい画像"] || ""),
-      body: obj["本文"] || "",
-      monologue: obj["独白"] || ""
+      body: replaceAuthorName(obj["本文"] || ""),
+      monologue: replaceAuthorName(obj["独白"] || "")
     };
   });
 }
