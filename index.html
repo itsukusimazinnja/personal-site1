@@ -36,7 +36,7 @@ body {
   padding: 8px;
 }
 
-/* 荘厳なタイトル帯 */
+/* 荘厳なタイトル帯（枠線はここだけ残す） */
 #blog-title {
   position: relative;
   overflow: hidden;
@@ -76,8 +76,7 @@ body {
   font-weight: 400;
   color: var(--text-white) !important;
   background-color: rgba(11, 25, 20, 0.86) !important;
-  border-top: 1px solid var(--border-brass) !important;
-  border-bottom: 1px solid var(--border-brass) !important;
+  border: none !important;
   padding: 3px 18px !important;
   display: inline-block;
   font-size: 0.9em;
@@ -90,7 +89,7 @@ body {
   margin: 0 0 6px 0;
   padding: 6px;
   background: var(--panel-deep);
-  border: 1px solid var(--border-brass);
+  border: none !important;
   line-height: 1;
 }
 
@@ -112,7 +111,7 @@ body {
   width: 180px;
   max-width: 100%;
   height: auto;
-  border: 1px solid var(--border-brass);
+  border: none !important;
   display: inline-block;
 }
 
@@ -163,10 +162,10 @@ body {
   }
 }
 
-/* 記事ボックス（本文だけゴシック体／枠はくすんだ金色） */
+/* 記事ボックス */
 .entry {
   background-color: var(--panel-mid) !important;
-  border: 1px solid var(--border-brass) !important;
+  border: none !important;
   padding: 8px 10px !important;
   margin: 0 0 8px 0 !important;
 }
@@ -184,6 +183,7 @@ body {
 .entry-content span,
 .entry-content li {
   font-family: var(--font-gothic) !important;
+  font-size: 0.8em !important;
   color: var(--text-white) !important;
 }
 
@@ -197,10 +197,7 @@ body {
   font-family: var(--font-mincho) !important;
   font-weight: 400;
   background: linear-gradient(90deg, #091410 0%, #162e24 100%) !important;
-  border-left: 4px solid var(--border-brass) !important;
-  border-top: 1px solid rgba(140, 115, 75, 0.45) !important;
-  border-right: 1px solid rgba(140, 115, 75, 0.45) !important;
-  border-bottom: 1px solid var(--border-brass) !important;
+  border: none !important;
   padding: 4px 8px !important;
   margin: 0 0 6px 0 !important;
   font-size: 1.12em !important;
@@ -228,10 +225,7 @@ body {
   margin-top: 10px !important;
   padding: 6px 8px !important;
   background-color: var(--panel-deep) !important;
-  border-left: 3px solid var(--border-brass) !important;
-  border-top: 1px solid rgba(140, 115, 75, 0.4) !important;
-  border-right: 1px solid rgba(140, 115, 75, 0.4) !important;
-  border-bottom: 1px solid rgba(140, 115, 75, 0.4) !important;
+  border: none !important;
 }
 
 .entry-monologue-label {
@@ -241,11 +235,11 @@ body {
   margin-bottom: 4px !important;
 }
 
-/* サイドバーと左枠（外枠はくすんだ金色） */
+/* サイドバーと左枠 */
 .hatena-module,
 .chaos-box {
   background-color: var(--panel-deep) !important;
-  border: 1px solid var(--border-brass) !important;
+  border: none !important;
   padding: 6px !important;
   margin: 0 0 8px 0 !important;
   color: var(--text-white) !important;
@@ -258,19 +252,11 @@ body {
   font-weight: 400;
   background-color: var(--panel-head) !important;
   color: var(--text-white) !important;
+  border: none !important;
   padding: 2px 4px !important;
   font-size: 0.9em !important;
   text-align: center;
   margin: 0 0 6px 0 !important;
-}
-
-.hatena-module-title {
-  border: 1px solid var(--border-brass) !important;
-}
-
-/* 左サイドバー見出しの枠線は消す */
-.chaos-title {
-  border: none !important;
 }
 
 .chaos-box p,
@@ -287,7 +273,7 @@ body {
   width: 180px;
   max-width: 100%;
   height: auto;
-  border: 1px solid var(--border-brass);
+  border: none !important;
   display: inline-block;
   margin-bottom: 3px;
 }
@@ -322,7 +308,7 @@ body {
   align-items: center;
   background: var(--panel-mid);
   color: var(--text-white);
-  border: 1px solid rgba(140, 115, 75, 0.55);
+  border: none !important;
   padding: 4px 6px;
   font-family: var(--font-mincho);
   font-size: 11px;
@@ -346,7 +332,6 @@ body {
 .archive-btn:hover,
 .archive-btn.is-active {
   background: var(--panel-head);
-  border-color: var(--border-brass);
 }
 
 /* ★マークをくすんだ金色に */
@@ -354,7 +339,7 @@ body {
   color: var(--border-brass) !important;
 }
 
-/* タイトル・記事見出しの指定文字だけ暗赤 */
+/* 指定文字だけ暗赤 */
 .char-2nd {
   color: var(--vein-red) !important;
 }
@@ -366,11 +351,11 @@ body {
 }
 ::-webkit-scrollbar-track {
   background: var(--bg-purple);
-  border-left: 1px solid var(--border-brass);
+  border: none !important;
 }
 ::-webkit-scrollbar-thumb {
   background: #142b22;
-  border: 1px solid var(--border-brass);
+  border: none !important;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #1e4033;
@@ -565,20 +550,27 @@ function paintStarsBrass() {
 }
 
 function paintAccentCharRed() {
-  const targets = document.querySelectorAll("#title a, .entry-title, .entry-title a, h1, h2");
+  const targets = document.querySelectorAll("#title a, .entry-title, .entry-title a, .hatena-module-title, h1, h2");
   targets.forEach((el) => {
     if (el.dataset.secondRedDone) return;
     if (el.querySelector("h1, h2, .entry-title")) return;
 
-    const fullText = (el.textContent || "").trim();
     const isEntryTitle = el.classList.contains("entry-title") || !!el.closest(".entry-title");
-    const targetIndex = (isEntryTitle && fullText.startsWith("【")) ? 3 : 2;
+    const isSidebarTitle = el.classList.contains("hatena-module-title");
+    const rawText = (el.textContent || "").replace(/★/g, "").trim();
+
+    let targetIndex = 2;
+    if (isEntryTitle && rawText.startsWith("【")) {
+      targetIndex = 3;
+    } else if (isSidebarTitle) {
+      targetIndex = 2;
+    }
 
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     const textNodes = [];
     let n;
     while ((n = walker.nextNode())) {
-      if (n.nodeValue.trim().length > 0) textNodes.push(n);
+      if (n.nodeValue.replace(/★/g, "").trim().length > 0) textNodes.push(n);
     }
 
     let charCount = 0;
@@ -587,7 +579,10 @@ function paintAccentCharRed() {
       let rebuilt = "";
       let painted = false;
       for (const ch of chars) {
-        if (/\s/.test(ch)) { rebuilt += ch; continue; }
+        if (ch === "★" || /\s/.test(ch)) {
+          rebuilt += ch;
+          continue;
+        }
         charCount += 1;
         if (charCount === targetIndex && !painted) {
           rebuilt += `<span class="char-2nd">${ch}</span>`;
@@ -784,7 +779,7 @@ function renderEntries() {
       ? post.images.map(item => `
           <p class="entry-img-wrap">
             <a href="${escapeHtml(item.viewUrl)}" target="_blank" rel="noopener noreferrer">
-              <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;height:auto;border:1px solid var(--border-brass);" onerror="this.closest('.entry-img-wrap').innerHTML='<a href=\\'${escapeHtml(item.viewUrl)}\\' target=\\'_blank\\' rel=\\'noopener noreferrer\\'>画像を表示できないためGoogleドライブで開く</a>';">
+              <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;height:auto;border:none;" onerror="this.closest('.entry-img-wrap').innerHTML='<a href=\\'${escapeHtml(item.viewUrl)}\\' target=\\'_blank\\' rel=\\'noopener noreferrer\\'>画像を表示できないためGoogleドライブで開く</a>';">
             </a>
           </p>
         `).join("")
