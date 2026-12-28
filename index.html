@@ -320,6 +320,13 @@ body {
   font-size: 11px;
   cursor: pointer;
   text-align: left;
+  gap: 6px;
+}
+
+.category-btn .cat-count {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .archive-btn {
@@ -383,8 +390,6 @@ body {
     <div id="blog-description">遊戯ろうろうとして時世むきあへばひね</div>
   </header>
 
-  
-
   <div id="container-inner">
     <aside id="left-chaos-bar">
       <div class="chaos-box">
@@ -422,7 +427,6 @@ body {
         </p>
       </div>
 
-      
       <div class="chaos-box">
         <div class="chaos-title">★ 夕日が丘の童謡 ★</div>
         <p style="font-size: 11px; line-height: 1.4;">
@@ -433,8 +437,6 @@ body {
           かくして今夜も陽は眠る
         </p>
       </div>
-
-      
 
       <div class="chaos-box">
         <div class="chaos-title">★ 幻想世界への手引き ★</div>
@@ -449,6 +451,12 @@ body {
           <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261123/20261123092639.jpg" alt="全体">
         </a>
         <div class="chaos-sub-caption">全体</div>
+      </div>
+
+      <!-- 新規追加：作品別 感想記事カテゴリー -->
+      <div class="chaos-box">
+        <div class="chaos-title">★ 作品別感想 ★</div>
+        <ul id="review-category-list" class="category-list"></ul>
       </div>
     </aside>
 
@@ -489,6 +497,7 @@ body {
 
 <script>
 const FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_tZyUgqvJiiIRoxBdRyr1X-bSOE1ixcHwZ3jp5I1mqrWtBnQE7oimk0LQQZ5Sqn0IMoQLMvge95iy/pub?output=csv";
+const REVIEW_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_71em7uD6nSjPn6osEDEHQO_D1XGfYbpNvU8gWwPZxUd2Q5XT44S0bNpe7pQb14RZlV3ZEmr9YpG4/pub?output=csv";
 
 const FIXED_CATEGORIES = [
   "ストライクウィッチーズ",
@@ -502,7 +511,9 @@ const FIXED_CATEGORIES = [
 ];
 
 let allPosts = [];
+let reviewPosts = [];
 let activeCategory = "すべて";
+let activeReviewWork = null;
 let selectedPostId = null;
 
 function replaceAuthorName(str) {
@@ -627,7 +638,7 @@ function formatJapaneseDate(dateStr) {
   return dateStr;
 }
 
-function parseCsvRows(csvText) {
+function parseCsvMatrix(csvText) {
   const rows = [];
   let row = [], val = "", inQuotes = false;
   for (let i = 0; i < csvText.length; i++) {
@@ -641,6 +652,11 @@ function parseCsvRows(csvText) {
     } else { val += ch; }
   }
   if (val.length || row.length) { row.push(val); rows.push(row); }
+  return rows;
+}
+
+function parseCsvRows(csvText) {
+  const rows = parseCsvMatrix(csvText);
   const headers = (rows.shift() || []).map(h => h.trim());
   return rows.filter(r => r.some(c => c.trim())).map((r, idx) => {
     const obj = {};
@@ -660,6 +676,30 @@ function parseCsvRows(csvText) {
   });
 }
 
+function parseReviewCsvRows(csvText) {
+  const rows = parseCsvMatrix(csvText);
+  const headers = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(c => c.trim())).map((r, idx) => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (r[i] || "").trim());
+    const workTitle = (obj["作品タイトル"] || obj["作品タイトル(短文)"] || obj["作品名"] || "その他").trim();
+    const rawDate = obj["日付"] || obj["日付(日付)"] || obj["タイムスタンプ"] || "";
+    const articleTitle = obj["記事タイトル"] || obj["記事タイトル(短文)"] || obj["記事のタイトル"] || "無題";
+    const bodyText = obj["本文"] || obj["本文(段落)"] || "";
+    return {
+      id: `review-${idx}`,
+      category: replaceAuthorName(workTitle),
+      title: replaceAuthorName(articleTitle),
+      dateRaw: rawDate,
+      dateDisplay: formatJapaneseDate(rawDate),
+      dateSort: parseDateValue(rawDate),
+      images: [],
+      body: replaceAuthorName(bodyText),
+      monologue: ""
+    };
+  });
+}
+
 function renderCategories() {
   const ul = document.getElementById("category-list");
   const counts = {};
@@ -672,15 +712,61 @@ function renderCategories() {
   const cats = ["すべて", ...FIXED_CATEGORIES];
   ul.innerHTML = cats.map(cat => {
     const count = cat === "すべて" ? allPosts.length : (counts[cat] || 0);
-    const activeClass = (activeCategory === cat && selectedPostId === null) ? "is-active" : "";
-    return `<li><button type="button" class="category-btn ${activeClass}" data-cat="${escapeHtml(cat)}"><span>${escapeHtml(cat)}</span><span>${count}</span></button></li>`;
+    const activeClass = (!activeReviewWork && activeCategory === cat && selectedPostId === null) ? "is-active" : "";
+    return `<li><button type="button" class="category-btn ${activeClass}" data-cat="${escapeHtml(cat)}"><span>${escapeHtml(cat)}</span><span class="cat-count">${count}</span></button></li>`;
   }).join("");
 
   ul.querySelectorAll(".category-btn").forEach(btn => {
     btn.addEventListener("click", () => {
+      activeReviewWork = null;
       activeCategory = btn.dataset.cat;
       selectedPostId = null;
       renderCategories();
+      renderReviewCategories();
+      renderArchive();
+      renderEntries();
+    });
+  });
+}
+
+function renderReviewCategories() {
+  const ul = document.getElementById("review-category-list");
+  if (!ul) return;
+
+  if (!reviewPosts.length) {
+    ul.innerHTML = `<li style="font-size:11px;opacity:0.8;text-align:center;">記事はまだありません</li>`;
+    return;
+  }
+
+  // 作品タイトルごとに件数と最新日付を集計
+  const workMap = new Map();
+  reviewPosts.forEach(post => {
+    const key = post.category || "その他";
+    if (!workMap.has(key)) {
+      workMap.set(key, { name: key, count: 0, latestDate: 0 });
+    }
+    const entry = workMap.get(key);
+    entry.count += 1;
+    if (post.dateSort > entry.latestDate) {
+      entry.latestDate = post.dateSort;
+    }
+  });
+
+  // 新着順（最新記事の日付が新しい順）にソート
+  const sortedWorks = Array.from(workMap.values()).sort((a, b) => b.latestDate - a.latestDate);
+
+  ul.innerHTML = sortedWorks.map(work => {
+    const activeClass = activeReviewWork === work.name ? "is-active" : "";
+    return `<li><button type="button" class="category-btn ${activeClass}" data-work="${escapeHtml(work.name)}"><span>${escapeHtml(work.name)}</span><span class="cat-count">${work.count}</span></button></li>`;
+  }).join("");
+
+  ul.querySelectorAll(".category-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const work = btn.dataset.work;
+      activeReviewWork = (activeReviewWork === work) ? null : work;
+      selectedPostId = null;
+      renderCategories();
+      renderReviewCategories();
       renderArchive();
       renderEntries();
     });
@@ -709,8 +795,10 @@ function renderArchive() {
   ul.querySelectorAll(".archive-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const id = btn.dataset.id;
+      activeReviewWork = null;
       selectedPostId = (selectedPostId === id) ? null : id;
       renderCategories();
+      renderReviewCategories();
       renderArchive();
       renderEntries();
     });
@@ -721,7 +809,9 @@ function renderEntries() {
   const container = document.getElementById("entries-container");
   let filtered = allPosts;
 
-  if (selectedPostId) {
+  if (activeReviewWork) {
+    filtered = reviewPosts.filter(p => p.category === activeReviewWork);
+  } else if (selectedPostId) {
     filtered = allPosts.filter(p => p.id === selectedPostId);
   } else if (activeCategory !== "すべて") {
     filtered = allPosts.filter(p => p.category === activeCategory);
@@ -767,7 +857,7 @@ function renderEntries() {
     return `
       <article class="entry">
         <h2 class="entry-title"><a href="#${escapeHtml(post.id)}">${escapeHtml(post.title)}</a></h2>
-        <div class="entry-meta">カテゴリー：${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</div>
+        <div class="entry-meta">${activeReviewWork ? "作品" : "カテゴリー"}：${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</div>
         <div class="entry-content">
           ${imgHtml}
           ${paragraphs}
@@ -783,15 +873,29 @@ function renderEntries() {
 
 async function loadPosts() {
   try {
-    const res = await fetch(FEED_URL);
-    const text = await res.text();
-    const parsed = parseCsvRows(text);
-    allPosts = parsed.sort((a, b) => b.dateSort - a.dateSort);
+    const [mainRes, reviewRes] = await Promise.allSettled([
+      fetch(FEED_URL).then(r => r.text()),
+      fetch(REVIEW_FEED_URL).then(r => r.text())
+    ]);
+
+    if (mainRes.status === "fulfilled") {
+      allPosts = parseCsvRows(mainRes.value).sort((a, b) => b.dateSort - a.dateSort);
+    } else {
+      allPosts = [];
+    }
+
+    if (reviewRes.status === "fulfilled") {
+      reviewPosts = parseReviewCsvRows(reviewRes.value).sort((a, b) => b.dateSort - a.dateSort);
+    } else {
+      reviewPosts = [];
+    }
   } catch (e) {
     allPosts = [];
+    reviewPosts = [];
   }
   paintStarsBrass();
   renderCategories();
+  renderReviewCategories();
   renderArchive();
   renderEntries();
   paintAccentCharRed();
