@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>絵ら</title>
+<style>
+body {
+  background-color: #ffffff;
+  color: #222222;
+  font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "MS PGothic", sans-serif;
+  margin: 0;
+  padding: 28px 32px;
+  line-height: 1.75;
+}
+
+a {
+  color: #1a5fb4;
+  text-decoration: none;
+}
+
+a:hover {
+  color: #0d3b73;
+}
+
+/* 仕切り線や枠を一切つけないシンプルな並び */
+.wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 48px;
+  max-width: 1100px;
+}
+
+.gallery {
+  flex: 1;
+  min-width: 0;
+}
+
+.right-menu {
+  width: 180px;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+
+.menu-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+}
+
+.cat-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cat-list li {
+  margin-bottom: 8px;
+}
+
+.cat-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: #1a5fb4;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cat-btn:hover,
+.cat-btn.is-active {
+  color: #0d3b73;
+  font-weight: 700;
+}
+
+.cat-count {
+  color: #666666;
+  font-size: 11px;
+  margin-left: 4px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-top: 24px;
+  font-size: 13px;
+}
+
+.item {
+  margin-bottom: 42px;
+}
+
+.item img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: none;
+  margin-bottom: 8px;
+}
+
+.item-text {
+  font-size: 0.92em;
+  color: #222222;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.empty {
+  font-size: 0.92em;
+  color: #666666;
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 18px 16px;
+  }
+  .wrap {
+    flex-direction: column-reverse;
+    gap: 24px;
+  }
+  .right-menu {
+    width: 100%;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <main id="gallery" class="gallery"></main>
+
+  <nav class="right-menu">
+    <div class="menu-title">絵ら</div>
+    <ul id="cat-list" class="cat-list"></ul>
+    <a class="back-link" href="./index.html">戻る</a>
+  </nav>
+</div>
+
+<script>
+const ERA_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwipaAsq4EqkthnFiwQkgusAvb_eBxqFFQq-FokfGDTKVG2GZMkGpfZ4sxTAlymoBpIOHR-bo7hXNY/pub?output=csv";
+
+let items = [];
+let activeCat = null;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function extractDriveFileId(rawUrl) {
+  if (!rawUrl) return "";
+  const idParam = rawUrl.match(/[?&]id=([-\w]{10,})/);
+  if (idParam) return idParam[1];
+  const pathMatch = rawUrl.match(/\/d\/([-\w]{10,})/);
+  if (pathMatch) return pathMatch[1];
+  return "";
+}
+
+function parseImageUrls(rawValue) {
+  if (!rawValue) return [];
+  return String(rawValue)
+    .split(/[\r\n,]+/)
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(raw => {
+      const isDrive = raw.includes("drive.google.com") || raw.includes("googleusercontent.com");
+      const fileId = isDrive ? extractDriveFileId(raw) : "";
+      return {
+        src: fileId ? `https://drive.google.com/thumbnail?id=${fileId}&sz=w1200` : raw,
+        viewUrl: fileId ? `https://drive.google.com/file/d/${fileId}/view` : raw
+      };
+    });
+}
+
+function parseCsvMatrix(csvText) {
+  const rows = [];
+  let row = [], val = "", inQuotes = false;
+  for (let i = 0; i < csvText.length; i++) {
+    const ch = csvText[i], next = csvText[i + 1];
+    if (inQuotes && ch === '"' && next === '"') { val += '"'; i++; }
+    else if (ch === '"') { inQuotes = !inQuotes; }
+    else if (ch === "," && !inQuotes) { row.push(val); val = ""; }
+    else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+      if (ch === "\r" && next === "\n") i++;
+      row.push(val); rows.push(row); row = []; val = "";
+    } else { val += ch; }
+  }
+  if (val.length || row.length) { row.push(val); rows.push(row); }
+  return rows;
+}
+
+function parseEraCsv(csvText) {
+  const rows = parseCsvMatrix(csvText);
+  const headers = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(c => c.trim())).map((r) => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (r[i] || "").trim());
+    return {
+      category: (obj["カテゴリ"] || obj["カテゴリー"] || "その他").trim(),
+      images: parseImageUrls(obj["画像"] || ""),
+      text: (obj["文"] || obj["説明"] || "").trim()
+    };
+  });
+}
+
+function renderCategories() {
+  const ul = document.getElementById("cat-list");
+  if (!items.length) {
+    ul.innerHTML = `<li class="empty">まだありません</li>`;
+    return;
+  }
+
+  const map = new Map();
+  items.forEach(item => {
+    map.set(item.category, (map.get(item.category) || 0) + 1);
+  });
+
+  const cats = Array.from(map.keys());
+  if (!activeCat || !map.has(activeCat)) {
+    activeCat = cats[0];
+  }
+
+  ul.innerHTML = cats.map(cat => {
+    const count = map.get(cat);
+    const active = activeCat === cat ? "is-active" : "";
+    return `<li><button type="button" class="cat-btn ${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}<span class="cat-count">(${count})</span></button></li>`;
+  }).join("");
+
+  ul.querySelectorAll(".cat-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.cat;
+      renderCategories();
+      renderGallery();
+      window.scrollTo({ top: 0 });
+    });
+  });
+}
+
+function renderGallery() {
+  const gallery = document.getElementById("gallery");
+  const filtered = items.filter(i => i.category === activeCat);
+
+  if (!filtered.length) {
+    gallery.innerHTML = `<p class="empty">画像はありません。</p>`;
+    return;
+  }
+
+  gallery.innerHTML = filtered.map(item => {
+    const imgs = item.images.map(img => `
+      <a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer">
+        <img src="${escapeHtml(img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+    `).join("");
+
+    const textHtml = item.text ? `<p class="item-text">${escapeHtml(item.text)}</p>` : "";
+    return `<div class="item">${imgs}${textHtml}</div>`;
+  }).join("");
+}
+
+async function loadEra() {
+  try {
+    const res = await fetch(ERA_FEED_URL);
+    const text = await res.text();
+    items = parseEraCsv(text);
+  } catch (e) {
+    items = [];
+  }
+  renderCategories();
+  renderGallery();
+}
+
+document.addEventListener("DOMContentLoaded", loadEra);
+</script>
+</body>
+</html>
