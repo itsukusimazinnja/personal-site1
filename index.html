@@ -13,9 +13,10 @@
   --bg-paper: #f4efe6;
   --panel-cream: #faf6ef;
   --panel-white: #ffffff;
-  --panel-head: #2e5a4b;
+  --panel-head: #8c734b;
+  --panel-head-sub: #a0885f;
   --border-paper: #d6cbb5;
-  --border-brass: #9c7d46;
+  --border-brass: #8c734b;
   --text-ink: #2b2620;
   --text-muted: #665d52;
   --vein-red: #a82433;
@@ -38,12 +39,12 @@ body {
   padding: 8px;
 }
 
-/* タイトル帯（生成り×真鍮×イラスト） */
+/* タイトル帯（生成り×くすんだ金色×イラスト） */
 #blog-title {
   position: relative;
   overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(244, 239, 230, 0.25) 0%, rgba(46, 90, 75, 0.48) 100%),
+    linear-gradient(180deg, rgba(244, 239, 230, 0.25) 0%, rgba(140, 115, 75, 0.48) 100%),
     url("https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg") center / cover no-repeat !important;
   border-top: 2px solid var(--border-brass) !important;
   border-bottom: 2px solid var(--border-brass) !important;
@@ -76,7 +77,7 @@ body {
   font-family: var(--font-mincho) !important;
   font-weight: 400;
   color: #ffffff !important;
-  background-color: rgba(46, 90, 75, 0.9) !important;
+  background-color: rgba(140, 115, 75, 0.92) !important;
   border: 1px solid rgba(255, 255, 255, 0.35) !important;
   padding: 3px 18px !important;
   display: inline-block;
@@ -184,7 +185,7 @@ body {
 .entry-title {
   font-family: var(--font-mincho) !important;
   font-weight: 400;
-  background: linear-gradient(90deg, var(--panel-head) 0%, #3d7260 100%) !important;
+  background: linear-gradient(90deg, var(--panel-head) 0%, var(--panel-head-sub) 100%) !important;
   border: none !important;
   padding: 5px 9px !important;
   margin: 0 0 7px 0 !important;
@@ -365,14 +366,9 @@ body {
   color: rgba(255, 255, 255, 0.88);
 }
 
-/* ★マークを真鍮色に */
-.star-brass {
-  color: #e6cf9b !important;
-}
-
-/* 指定文字だけ赤みアクセント */
+/* 指定文字だけ元の暗赤 */
 .char-2nd {
-  color: #ff9aa6 !important;
+  color: var(--vein-red) !important;
 }
 
 /* スクロールバー・触覚演出 */
@@ -411,7 +407,7 @@ body {
   <div id="container-inner">
     <aside id="left-chaos-bar">
       <div class="chaos-box">
-        <div class="chaos-title">★ 挨拶 ★</div>
+        <div class="chaos-title">挨拶</div>
         <p style="font-size: 11px; line-height: 1.4;">
           こんばんは<br>
           こちらは静かな夜に包まれた西宮です<br>
@@ -430,7 +426,7 @@ body {
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 近況報告 ★</div>
+        <div class="chaos-title">近況報告</div>
         <p style="font-size: 10px; line-height: 1.5; text-align: left; padding: 0 2px;">
           最近はめっぽう<br>
           ストライクウィッチーズに<br>
@@ -441,7 +437,7 @@ body {
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 夜蒼曲 ★</div>
+        <div class="chaos-title">夜蒼曲</div>
         <p style="font-size: 11px; line-height: 1.4;">
           街が穏やかに静まり返った<br>
           星風の気配を感じる夜の静寂<br>
@@ -453,7 +449,7 @@ body {
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 夕日が丘の童謡 ★</div>
+        <div class="chaos-title">夕日が丘の童謡</div>
         <p style="font-size: 11px; line-height: 1.4;">
           夕焼け小焼け<br>
           ススキは童子の手の中に<br>
@@ -464,7 +460,7 @@ body {
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 幻想世界への手引き ★</div>
+        <div class="chaos-title">幻想世界への手引き</div>
         <p style="font-size: 11px; line-height: 1.4; margin-bottom: 4px !important;">
           この部屋ではいつも<br>
           あの世界とここを繋ぐために<br>
@@ -479,7 +475,7 @@ body {
       </div>
 
       <div class="chaos-box">
-        <div class="chaos-title">★ 作品別感想 ★</div>
+        <div class="chaos-title">作品別感想</div>
         <ul id="review-category-list" class="category-list"></ul>
       </div>
     </aside>
@@ -492,24 +488,24 @@ body {
 
         <aside id="box2">
           <div class="hatena-module">
-            <div class="hatena-module-title">★ カテゴリー一覧 ★</div>
+            <div class="hatena-module-title">カテゴリー一覧</div>
             <ul id="category-list" class="category-list"></ul>
           </div>
 
           <div class="hatena-module">
-            <div class="hatena-module-title">★ 私の主催するサークルへ ★</div>
+            <div class="hatena-module-title">私の主催するサークルへ</div>
             <a href="https://itsukusimazinnja.github.io/kuroha08/index.html#entranceBody" target="_blank" rel="noopener noreferrer">
               <img src="./IMG_2376.jpeg" alt="巡録奏社へ">
             </a>
           </div>
 
           <div class="hatena-module">
-            <div class="hatena-module-title">★ 記事一覧（最新順） ★</div>
+            <div class="hatena-module-title">記事一覧（最新順）</div>
             <ul id="archive-list" class="archive-list"></ul>
           </div>
 
           <div class="hatena-module">
-            <div class="hatena-module-title">★ 異世界 ★</div>
+            <div class="hatena-module-title">異世界</div>
             <p style="font-size: 11px; line-height: 1.5;">
               <a href="https://itsukusimazinnja.github.io/kuroha08/index.html" target="_blank" rel="noopener noreferrer">霧雨巡録社</a>
             </p>
@@ -546,15 +542,6 @@ function replaceAuthorName(str) {
   return String(str).replaceAll("奏啓", "暮葉畏啓");
 }
 
-function paintStarsBrass() {
-  const starTargets = document.querySelectorAll(".banner-label, .chaos-title, .hatena-module-title");
-  starTargets.forEach((el) => {
-    if (el.dataset.starsPainted) return;
-    el.innerHTML = el.innerHTML.replace(/★/g, '<span class="star-brass">★</span>');
-    el.dataset.starsPainted = "1";
-  });
-}
-
 function paintAccentCharRed() {
   const targets = document.querySelectorAll("#title a, .entry-title, .entry-title a, .hatena-module-title, h1, h2");
   targets.forEach((el) => {
@@ -563,7 +550,7 @@ function paintAccentCharRed() {
 
     const isEntryTitle = el.classList.contains("entry-title") || !!el.closest(".entry-title");
     const isSidebarTitle = el.classList.contains("hatena-module-title");
-    const rawText = (el.textContent || "").replace(/★/g, "").trim();
+    const rawText = (el.textContent || "").trim();
 
     let targetIndex = 2;
     if (isEntryTitle && rawText.startsWith("【")) {
@@ -576,7 +563,7 @@ function paintAccentCharRed() {
     const textNodes = [];
     let n;
     while ((n = walker.nextNode())) {
-      if (n.nodeValue.replace(/★/g, "").trim().length > 0) textNodes.push(n);
+      if (n.nodeValue.trim().length > 0) textNodes.push(n);
     }
 
     let charCount = 0;
@@ -585,7 +572,7 @@ function paintAccentCharRed() {
       let rebuilt = "";
       let painted = false;
       for (const ch of chars) {
-        if (ch === "★" || /\s/.test(ch)) {
+        if (/\s/.test(ch)) {
           rebuilt += ch;
           continue;
         }
@@ -960,7 +947,6 @@ async function loadPosts() {
     allPosts = [];
     reviewPosts = [];
   }
-  paintStarsBrass();
   renderCategories();
   renderReviewCategories();
   renderArchive();
