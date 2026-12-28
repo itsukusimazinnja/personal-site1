@@ -263,6 +263,43 @@ body {
   line-height: 1.75;
 }
 
+.side-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+}
+
+.side-links li {
+  margin-bottom: 7px;
+}
+
+.side-links a {
+  color: var(--link-blue) !important;
+  text-decoration: none !important;
+}
+
+.side-links a:hover {
+  color: var(--link-hover) !important;
+  font-weight: 700;
+}
+
+.home-link-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--link-blue);
+  font-family: var(--font-gothic);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.home-link-btn:hover {
+  color: var(--link-hover);
+  font-weight: 700;
+}
+
 /* 自己紹介欄（右上画像＋注釈＋文章回り込み） */
 .profile-box::after {
   content: "";
@@ -422,11 +459,23 @@ body {
           </div>
 
           <div class="hatena-module">
+            <ul class="side-links">
+              <li><a href="./era.html">絵ら</a></li>
+              <li><a href="./diary.html">日記</a></li>
+              <li><a href="./sousaku.html">創作</a></li>
+            </ul>
+          </div>
+
+          <div class="hatena-module">
             <div class="hatena-module-title">私の主催するサークルへ</div>
             <a href="https://itsukusimazinnja.github.io/kuroha08/index.html#entranceBody" target="_blank" rel="noopener noreferrer">
               <img src="./IMG_2376.jpeg" alt="巡録奏社へ">
             </a>
             <div class="chaos-sub-caption">サークル霧雨巡録社</div>
+          </div>
+
+          <div class="hatena-module">
+            <button type="button" class="home-link-btn" id="sidebar-home-btn">ホームへ</button>
           </div>
         </aside>
       </div>
@@ -704,6 +753,16 @@ function openSinglePost(id) {
   document.getElementById("content")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function goHome() {
+  isHome = true;
+  activeReviewWork = null;
+  singlePostId = null;
+  renderCategories();
+  renderReviewCategories();
+  renderEntries();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 function renderHomeIntro() {
   const container = document.getElementById("entries-container");
   container.innerHTML = `
@@ -717,12 +776,14 @@ function renderHomeIntro() {
             ・購入品紹介<br>
             ・アニメ感想<br>
             ・日記<br>
-            ・絵ら<br><br>
+            ・絵ら<br>
+            ・創作<br><br>
             説明<br>
             ・購入品紹介･･･好きなアニメの漫画や小説、CD、DVDなどのレビューが見れる場所<br>
             ・アニメ感想･･･ひたすら感想を書いている場所<br>
             ・日記･･･日常を過ごす中でふと感じたことなどを書いている場所<br>
-            ・絵ら･･･ファンアートとして描いた絵や自分の作品に関係する絵などをまとめた場所<br><br>
+            ・絵ら･･･ファンアートとして描いた絵や自分の作品に関係する絵などをまとめた場所<br>
+            ・創作･･･私の創作まとめ<br><br>
             説明も済んだところでどうぞごゆっくり。ちなみに私は西宮市出身ですが、鳩はみんな灰色ですし桜も春に咲きますよ。
           </p>
         </div>
@@ -870,13 +931,11 @@ async function loadPosts() {
 
   document.getElementById("home-link")?.addEventListener("click", (e) => {
     e.preventDefault();
-    isHome = true;
-    activeReviewWork = null;
-    singlePostId = null;
-    renderCategories();
-    renderReviewCategories();
-    renderEntries();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    goHome();
+  });
+
+  document.getElementById("sidebar-home-btn")?.addEventListener("click", () => {
+    goHome();
   });
 }
 
