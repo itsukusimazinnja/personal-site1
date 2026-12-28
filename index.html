@@ -83,38 +83,6 @@ body {
   letter-spacing: 0.25em;
 }
 
-/* ヘッダー推薦バナー帯 */
-.header-banner-strip {
-  text-align: center;
-  margin: 0 0 6px 0;
-  padding: 6px;
-  background: var(--panel-deep);
-  border: none !important;
-  line-height: 1;
-}
-
-.header-banner-strip .banner-label {
-  font-family: var(--font-mincho) !important;
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--text-white);
-  margin-bottom: 5px;
-}
-
-.header-banner-strip a {
-  text-decoration: none;
-  display: inline-block;
-  margin: 1px 2px;
-}
-
-.header-banner-strip img {
-  width: 180px;
-  max-width: 100%;
-  height: auto;
-  border: none !important;
-  display: inline-block;
-}
-
 /* 3カラムレイアウト */
 #container-inner {
   max-width: 1200px;
@@ -170,11 +138,28 @@ body {
   margin: 0 0 8px 0 !important;
 }
 
+.entry.is-summary {
+  cursor: pointer;
+}
+
+.entry.is-summary:hover {
+  background-color: #193a2e !important;
+}
+
 .entry-meta {
   font-family: var(--font-mincho) !important;
   font-size: 11px;
   color: rgba(255, 255, 255, 0.85);
   margin-bottom: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.entry-toggle-hint {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .entry-content,
@@ -219,6 +204,25 @@ body {
   color: var(--text-white) !important;
   background-color: var(--vein-red) !important;
   text-decoration: none !important;
+}
+
+.entry-body-wrap {
+  margin-top: 4px;
+}
+
+.entry-collapse-btn {
+  margin-top: 8px;
+  background: var(--panel-deep);
+  color: var(--text-white);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 3px 8px;
+  font-family: var(--font-mincho);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.entry-collapse-btn:hover {
+  background: var(--panel-head);
 }
 
 .entry-monologue {
@@ -453,7 +457,6 @@ body {
         <div class="chaos-sub-caption">全体</div>
       </div>
 
-      <!-- 新規追加：作品別 感想記事カテゴリー -->
       <div class="chaos-box">
         <div class="chaos-title">★ 作品別感想 ★</div>
         <ul id="review-category-list" class="category-list"></ul>
@@ -515,6 +518,7 @@ let reviewPosts = [];
 let activeCategory = "すべて";
 let activeReviewWork = null;
 let selectedPostId = null;
+let expandedPostId = null;
 
 function replaceAuthorName(str) {
   if (!str) return "";
@@ -721,6 +725,7 @@ function renderCategories() {
       activeReviewWork = null;
       activeCategory = btn.dataset.cat;
       selectedPostId = null;
+      expandedPostId = null;
       renderCategories();
       renderReviewCategories();
       renderArchive();
@@ -738,7 +743,6 @@ function renderReviewCategories() {
     return;
   }
 
-  // 作品タイトルごとに件数と最新日付を集計
   const workMap = new Map();
   reviewPosts.forEach(post => {
     const key = post.category || "その他";
@@ -752,7 +756,6 @@ function renderReviewCategories() {
     }
   });
 
-  // 新着順（最新記事の日付が新しい順）にソート
   const sortedWorks = Array.from(workMap.values()).sort((a, b) => b.latestDate - a.latestDate);
 
   ul.innerHTML = sortedWorks.map(work => {
@@ -765,6 +768,7 @@ function renderReviewCategories() {
       const work = btn.dataset.work;
       activeReviewWork = (activeReviewWork === work) ? null : work;
       selectedPostId = null;
+      expandedPostId = null;
       renderCategories();
       renderReviewCategories();
       renderArchive();
@@ -796,7 +800,13 @@ function renderArchive() {
     btn.addEventListener("click", () => {
       const id = btn.dataset.id;
       activeReviewWork = null;
-      selectedPostId = (selectedPostId === id) ? null : id;
+      if (selectedPostId === id) {
+        selectedPostId = null;
+        expandedPostId = null;
+      } else {
+        selectedPostId = id;
+        expandedPostId = id;
+      }
       renderCategories();
       renderReviewCategories();
       renderArchive();
@@ -829,43 +839,79 @@ function renderEntries() {
   }
 
   container.innerHTML = filtered.map(post => {
-    const paragraphs = escapeHtml(post.body)
-      .split(/\r?\n/)
-      .filter(line => line.trim() !== "")
-      .map(line => `<p>${line}</p>`)
-      .join("");
+    const isExpanded = expandedPostId === post.id;
 
     const imgHtml = (post.images && post.images.length)
       ? post.images.map(item => `
           <p class="entry-img-wrap">
             <a href="${escapeHtml(item.viewUrl)}" target="_blank" rel="noopener noreferrer">
-              <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;height:auto;border:none;" onerror="this.closest('.entry-img-wrap').innerHTML='<a href=\\'${escapeHtml(item.viewUrl)}\\' target=\\'_blank\\' rel=\\'noopener noreferrer\\'>画像を表示できないためGoogleドライブで開く</a>';">
+              <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-width:100%;height:auto;border:none;" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+              <span style="display:none;">画像を表示できないためGoogleドライブで開く</span>
             </a>
           </p>
         `).join("")
       : "";
 
-    const monologueHtml = post.monologue.trim()
-      ? `
-        <div class="entry-monologue">
-          <div class="entry-monologue-label">独白</div>
-          ${escapeHtml(post.monologue).split(/\r?\n/).filter(l => l.trim() !== "").map(l => `<p>${l}</p>`).join("")}
-        </div>
-      `
-      : "";
+    let detailHtml = "";
+    if (isExpanded) {
+      const paragraphs = escapeHtml(post.body)
+        .split(/\r?\n/)
+        .filter(line => line.trim() !== "")
+        .map(line => `<p>${line}</p>`)
+        .join("");
 
-    return `
-      <article class="entry">
-        <h2 class="entry-title"><a href="#${escapeHtml(post.id)}">${escapeHtml(post.title)}</a></h2>
-        <div class="entry-meta">${activeReviewWork ? "作品" : "カテゴリー"}：${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</div>
-        <div class="entry-content">
-          ${imgHtml}
+      const monologueHtml = post.monologue.trim()
+        ? `
+          <div class="entry-monologue">
+            <div class="entry-monologue-label">独白</div>
+            ${escapeHtml(post.monologue).split(/\r?\n/).filter(l => l.trim() !== "").map(l => `<p>${l}</p>`).join("")}
+          </div>
+        `
+        : "";
+
+      detailHtml = `
+        <div class="entry-body-wrap">
           ${paragraphs}
           ${monologueHtml}
+          <button type="button" class="entry-collapse-btn" data-collapse-id="${escapeHtml(post.id)}">一覧表示に戻す</button>
+        </div>
+      `;
+    }
+
+    const metaLabel = activeReviewWork ? "作品" : "カテゴリー";
+    const hintText = isExpanded ? "本文表示中" : "タップで本文を表示";
+
+    return `
+      <article class="entry ${isExpanded ? "is-expanded" : "is-summary"}" data-post-id="${escapeHtml(post.id)}">
+        <h2 class="entry-title"><a href="#${escapeHtml(post.id)}" data-toggle-id="${escapeHtml(post.id)}">${escapeHtml(post.title)}</a></h2>
+        <div class="entry-meta">
+          <span>${metaLabel}：${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</span>
+          <span class="entry-toggle-hint">${hintText}</span>
+        </div>
+        <div class="entry-content">
+          ${imgHtml}
+          ${detailHtml}
         </div>
       </article>
     `;
   }).join("");
+
+  container.querySelectorAll(".entry").forEach(article => {
+    article.addEventListener("click", (e) => {
+      if (e.target.closest(".entry-img-wrap a")) return;
+      if (e.target.closest(".entry-collapse-btn")) {
+        expandedPostId = null;
+        renderEntries();
+        return;
+      }
+      if (e.target.closest("a") && !e.target.closest("[data-toggle-id]")) return;
+      e.preventDefault();
+
+      const id = article.dataset.postId;
+      expandedPostId = (expandedPostId === id) ? null : id;
+      renderEntries();
+    });
+  });
 
   document.querySelectorAll(".entry-title").forEach(el => delete el.dataset.secondRedDone);
   paintAccentCharRed();
