@@ -194,6 +194,9 @@ body {
   margin-top: 24px;
   padding-top: 14px;
   border-top: 1px solid var(--line-gray);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .entry-back-btn {
@@ -602,6 +605,15 @@ function openSinglePost(id) {
   document.getElementById("content")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function openRandomPost() {
+  if (!diaryPosts.length) return;
+  const candidates = diaryPosts.length > 1
+    ? diaryPosts.filter(p => p.id !== singlePostId)
+    : diaryPosts;
+  const randomPost = candidates[Math.floor(Math.random() * candidates.length)];
+  openSinglePost(randomPost.id);
+}
+
 function renderEntries() {
   const container = document.getElementById("entries-container");
 
@@ -641,6 +653,7 @@ function renderEntries() {
           </div>
           <div class="entry-back-wrap">
             <button type="button" class="entry-back-btn" id="back-to-list-btn">← 一覧に戻る</button>
+            <button type="button" class="entry-back-btn" id="random-post-btn">ランダム記事へ →</button>
           </div>
         </div>
       </article>
@@ -650,6 +663,10 @@ function renderEntries() {
       singlePostId = null;
       renderEntries();
       document.getElementById("content")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("random-post-btn")?.addEventListener("click", () => {
+      openRandomPost();
     });
 
     document.querySelectorAll(".entry-title").forEach(el => delete el.dataset.secondRedDone);
@@ -671,7 +688,6 @@ function renderEntries() {
   container.innerHTML = diaryPosts.map(post => `
     <article class="entry is-summary">
       <h2 class="entry-title"><a href="#${escapeHtml(post.id)}" data-open-id="${escapeHtml(post.id)}">${escapeHtml(post.title)}</a></h2>
-      <div class="entry-meta">${post.dateDisplay ? escapeHtml(post.dateDisplay) : ""}</div>
     </article>
   `).join("");
 
