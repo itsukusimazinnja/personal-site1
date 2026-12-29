@@ -7,7 +7,7 @@
 <title>暮葉畏啓のメインブログ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg-card: #ffffff;
@@ -15,10 +15,10 @@
   --bg-nav: #eceae4;
   --line-gray: #d8d5cc;
   --accent-blue: #3b6e9c;
-  --link-blue: #235789;
-  --link-hover: #123354;
-  --text-main: #2b2b2b;
-  --text-muted: #6e6c66;
+  --link-blue: #1e5282;
+  --link-hover: #0f2c47;
+  --text-main: #222222;
+  --text-muted: #62605a;
   --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
   --font-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Meiryo", "MS PGothic", sans-serif;
 }
@@ -30,9 +30,9 @@ html, body {
   padding: 0;
   color: var(--text-main);
   font-family: var(--font-gothic);
-  font-size: 14px;
-  line-height: 1.85;
-  /* 2000年代後半アメブロ風の淡い雪輪・結晶パターン背景 */
+  font-weight: 500;
+  font-size: 14.5px;
+  line-height: 1.9;
   background-color: #dce8ee;
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.72) 1.5px, transparent 1.5px),
@@ -51,7 +51,6 @@ a:hover {
   text-decoration: underline;
 }
 
-/* 左右の余白をしっかり取る王道幅 */
 .site-shell {
   max-width: 880px;
   margin: 24px auto 48px;
@@ -60,7 +59,7 @@ a:hover {
   box-shadow: 0 2px 12px rgba(25, 45, 65, 0.08);
 }
 
-/* トップ画像：大橋さんブログ風の存在感ある高さ */
+/* トップ画像 */
 #blog-title {
   position: relative;
   overflow: hidden;
@@ -85,36 +84,23 @@ a:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20, 35, 50, 0.28) 0%, rgba(20, 35, 50, 0.62) 100%);
+  background: linear-gradient(180deg, rgba(20, 35, 50, 0.25) 0%, rgba(20, 35, 50, 0.58) 100%);
   pointer-events: none;
 }
 
-#title, #blog-description {
+#title {
   position: relative;
   z-index: 1;
-}
-
-#title {
-  margin: 0 0 8px;
+  margin: 0;
   font-family: var(--font-mincho);
-  font-size: 1.95rem;
-  font-weight: 500;
+  font-size: 2rem;
+  font-weight: 600;
   letter-spacing: 0.12em;
 }
 #title a {
   color: #fff;
   text-decoration: none;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-}
-
-#blog-description {
-  display: inline-block;
-  padding: 2px 14px;
-  background: rgba(20, 35, 50, 0.68);
-  color: #fff;
-  font-family: var(--font-mincho);
-  font-size: 12px;
-  letter-spacing: 0.16em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
 }
 
 /* 横並びナビ */
@@ -132,7 +118,8 @@ a:hover {
   border-right: 1px solid var(--line-gray);
   padding: 10px 14px;
   font-family: var(--font-gothic);
-  font-size: 12.5px;
+  font-weight: 500;
+  font-size: 13px;
   color: var(--text-main);
   cursor: pointer;
 }
@@ -184,6 +171,7 @@ a:hover {
   border: 1px solid var(--line-gray);
   background: #fff;
   font-family: var(--font-gothic);
+  font-weight: 500;
   font-size: 12px;
   color: var(--text-main);
 }
@@ -215,12 +203,12 @@ a:hover {
   padding-left: 10px;
   border-left: 3px solid var(--accent-blue);
   font-family: var(--font-mincho);
-  font-size: 1.15rem;
-  font-weight: 500;
+  font-size: 1.18rem;
+  font-weight: 600;
   line-height: 1.45;
 }
 
-.entry-content p { margin: 0 0 11px; }
+.entry-content p { margin: 0 0 12px; }
 
 .entry-img-wrap { margin: 12px 0 14px; }
 .entry-img-wrap img {
@@ -235,7 +223,7 @@ a:hover {
   padding: 8px 0 8px 12px;
   border-left: 2px solid var(--line-gray);
   color: var(--text-muted);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .entry-monologue-label { font-size: 11px; margin-bottom: 4px; }
 
@@ -254,9 +242,29 @@ a:hover {
   color: var(--link-blue);
   cursor: pointer;
   font-family: var(--font-gothic);
+  font-weight: 500;
   font-size: 12px;
 }
 .pager-btn:disabled { color: #aaa; cursor: default; }
+
+/* 創作リスト */
+.works-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0 18px;
+  font-size: 13px;
+}
+.works-table th,
+.works-table td {
+  border: 1px solid var(--line-gray);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+.works-table th {
+  background: var(--bg-nav);
+  font-weight: 700;
+}
 
 /* アメブロ風 画像一覧 */
 .photo-grid {
@@ -284,7 +292,7 @@ a:hover {
   padding-bottom: 16px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--line-gray);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .side-box:last-child { border-bottom: none; margin-bottom: 0; }
 
@@ -292,7 +300,7 @@ a:hover {
   margin: 0 0 8px;
   padding-left: 8px;
   border-left: 3px solid var(--accent-blue);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
 }
 
@@ -309,7 +317,7 @@ a:hover {
   display: block;
 }
 .profile-name { font-weight: 700; margin-top: 4px; }
-.profile-role { font-size: 10.5px; color: var(--text-muted); }
+.profile-role { font-size: 11px; color: var(--text-muted); }
 
 .side-list { list-style: none; margin: 0; padding: 0; }
 .side-list li { margin-bottom: 5px; }
@@ -323,12 +331,13 @@ a:hover {
   padding: 1px 0;
   color: var(--link-blue);
   font-family: var(--font-gothic);
-  font-size: 11.5px;
+  font-weight: 500;
+  font-size: 12px;
   text-align: left;
   cursor: pointer;
 }
 .side-btn.is-active { font-weight: 700; color: var(--link-hover); }
-.side-count { color: var(--text-muted); font-size: 10.5px; }
+.side-count { color: var(--text-muted); font-size: 11px; }
 
 @media (max-width: 820px) {
   .site-shell { margin: 0; border: none; box-shadow: none; }
@@ -344,7 +353,6 @@ a:hover {
 <div class="site-shell">
   <header id="blog-title">
     <h1 id="title"><a href="#top" data-tab="home">暮葉畏啓のメインブログ</a></h1>
-    <div id="blog-description">遊戯ろうろうとして時世むきあへばひね</div>
   </header>
 
   <nav class="global-nav" aria-label="メインメニュー">
@@ -359,7 +367,7 @@ a:hover {
   <div id="content-inner">
     <main id="wrapper">
       <div class="list-toolbar">
-        <div id="status-label">最新記事</div>
+        <div id="status-label">トップ</div>
         <div style="display:flex;gap:6px;align-items:center;">
           <input type="search" id="search-input" class="search-input" placeholder="記事を検索...">
           <button type="button" id="clear-filter-btn" class="clear-filter-btn" style="display:none;">解除</button>
@@ -383,22 +391,14 @@ a:hover {
         </p>
       </div>
 
-      <!-- タブに応じて差し替わるカテゴリー枠（トップでは非表示） -->
       <div class="side-box" id="dynamic-category-box" style="display:none;">
         <div class="side-title" id="dynamic-category-title">カテゴリー</div>
         <ul id="category-list" class="side-list"></ul>
       </div>
 
       <div class="side-box">
-        <div class="side-title">季節アーカイブ</div>
+        <div class="side-title">年別・季節アーカイブ</div>
         <ul id="season-list" class="side-list"></ul>
-      </div>
-
-      <div class="side-box">
-        <div class="side-title">今朝も参拝</div>
-        <a href="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg" target="_blank" rel="noopener noreferrer">
-          <img src="https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg" alt="今朝も参拝" style="width:100%;height:auto;border:1px solid var(--line-gray);display:block;">
-        </a>
       </div>
     </aside>
   </div>
@@ -407,10 +407,9 @@ a:hover {
 <script>
 const FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_tZyUgqvJiiIRoxBdRyr1X-bSOE1ixcHwZ3jp5I1mqrWtBnQE7oimk0LQQZ5Sqn0IMoQLMvge95iy/pub?output=csv";
 const REVIEW_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_71em7uD6nSjPn6osEDEHQO_D1XGfYbpNvU8gWwPZxUd2Q5XT44S0bNpe7pQb14RZlV3ZEmr9YpG4/pub?output=csv";
-// 日記を別CSVで管理している場合はここに公開URLを入れる（空でもOK）
+// 日記を別スプレッドシートで公開している場合はここにURLを入れる
 const DIARY_FEED_URL = "";
 
-// トップ風景写真：既存画像＋追加したいURLをここに並べる
 const HERO_PHOTOS = [
   "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg",
   "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg"
@@ -428,18 +427,18 @@ const FIXED_CATEGORIES = [
   "その他"
 ];
 
-const SEASONS = [
-  { key: "spring", label: "春（3〜5月）", months: [3, 4, 5] },
-  { key: "summer", label: "夏（6〜8月）", months: [6, 7, 8] },
-  { key: "autumn", label: "秋（9〜11月）", months: [9, 10, 11] },
-  { key: "winter", label: "冬（12〜2月）", months: [12, 1, 2] }
+const CREATIVE_WORKS = [
+  { title: "偏差値71の妖怪怪異譚", kind: "小説", status: "公開中" },
+  { title: "ＡＴＯＭＯＳＰＨＥＲＥ", kind: "小説", status: "連載中" },
+  { title: "白狼神社のおみくじ", kind: "ゲーム", status: "公開中" },
+  { title: "幽玄の蒼い空", kind: "音楽", status: "公開中" }
 ];
 
 let mainPosts = [];
 let reviewPosts = [];
 let activeTab = "home"; // home | main | reviews | photos | sousaku
 let activeCategory = null;
-let activeSeason = null;
+let activeYearSeason = null; // 例: "2026-winter"
 let searchQuery = "";
 let singlePostId = null;
 
@@ -485,9 +484,22 @@ function formatDate(d) {
   return m ? `${m[1]}年${Number(m[2])}月${Number(m[3])}日` : (d || "");
 }
 
-function extractMonthNum(d) {
-  const m = String(d || "").replace(/\//g, "-").match(/\d{4}-(\d{1,2})/);
-  return m ? Number(m[1]) : 0;
+function getYearSeason(d) {
+  const m = String(d || "").replace(/\//g, "-").match(/(\d{4})-(\d{1,2})/);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  if (month >= 3 && month <= 5) return { key: `${year}-spring`, label: `${year}年 春` };
+  if (month >= 6 && month <= 8) return { key: `${year}-summer`, label: `${year}年 夏` };
+  if (month >= 9 && month <= 11) return { key: `${year}-autumn`, label: `${year}年 秋` };
+  return { key: `${year}-winter`, label: `${year}年 冬` };
+}
+
+function normalizeCategory(rawCat, defaultCategory) {
+  const c = String(rawCat || "").trim();
+  if (!c) return defaultCategory;
+  if (c.includes("日記")) return "日記";
+  return c;
 }
 
 function parseCsvMatrix(csvText) {
@@ -514,15 +526,17 @@ function parseMainCsv(text, defaultCategory = "その他") {
     const o = {};
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
     const rawDate = o["日付"] || o["タイムスタンプ"] || "";
-    const imgCol = o["挿入したい画像"] || o["画像"] || "";
+    const imgCol = o["挿入したい画像"] || o["画像"] || o["写真"] || "";
+    const ys = getYearSeason(rawDate);
     return {
       id: `${defaultCategory}-${i}-${rawDate}`,
       source: "main",
       title: replaceAuthor(o["記事のタイトル"] || o["タイトル"] || "無題"),
       dateDisplay: formatDate(rawDate),
       dateSort: parseDateValue(rawDate),
-      monthNum: extractMonthNum(rawDate),
-      category: (o["カテゴリー"] || defaultCategory).trim(),
+      yearSeasonKey: ys ? ys.key : "",
+      yearSeasonLabel: ys ? ys.label : "",
+      category: normalizeCategory(o["カテゴリー"] || o["カテゴリ"], defaultCategory),
       images: parseImageItems(imgCol),
       body: replaceAuthor(o["本文"] || ""),
       monologue: replaceAuthor(o["独白"] || "")
@@ -537,13 +551,15 @@ function parseReviewCsv(text) {
     const o = {};
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
     const rawDate = o["日付"] || o["タイムスタンプ"] || "";
+    const ys = getYearSeason(rawDate);
     return {
       id: `review-${i}`,
       source: "review",
       title: replaceAuthor(o["記事タイトル"] || o["記事のタイトル"] || "無題"),
       dateDisplay: formatDate(rawDate),
       dateSort: parseDateValue(rawDate),
-      monthNum: extractMonthNum(rawDate),
+      yearSeasonKey: ys ? ys.key : "",
+      yearSeasonLabel: ys ? ys.label : "",
       category: replaceAuthor(o["作品タイトル"] || o["作品名"] || "その他"),
       images: [],
       body: replaceAuthor(o["本文"] || ""),
@@ -563,7 +579,6 @@ function renderSidebar() {
   const catTitle = document.getElementById("dynamic-category-title");
   const catUl = document.getElementById("category-list");
 
-  // トップページではカテゴリー枠を出さない。main / reviews で入れ替え
   if (activeTab === "main") {
     catBox.style.display = "block";
     catTitle.textContent = "日記・購入品カテゴリー";
@@ -608,21 +623,33 @@ function renderSidebar() {
     catBox.style.display = "none";
   }
 
-  // 季節アーカイブ
+  // 年別・季節アーカイブ
   const pool = activeTab === "reviews" ? reviewPosts : mainPosts;
-  const seasonUl = document.getElementById("season-list");
-  seasonUl.innerHTML = SEASONS.map(s => {
-    const cnt = pool.filter(p => s.months.includes(p.monthNum)).length;
-    return `
-      <li><button type="button" class="side-btn ${activeSeason === s.key ? "is-active" : ""}" data-season="${s.key}">
-        <span>${s.label}</span><span class="side-count">${cnt}</span>
-      </button></li>
-    `;
-  }).join("");
+  const ysMap = new Map();
+  pool.forEach(p => {
+    if (!p.yearSeasonKey) return;
+    if (!ysMap.has(p.yearSeasonKey)) ysMap.set(p.yearSeasonKey, { label: p.yearSeasonLabel, count: 0 });
+    ysMap.get(p.yearSeasonKey).count += 1;
+  });
 
-  seasonUl.querySelectorAll("[data-season]").forEach(btn => {
+  const seasonOrder = { spring: 1, summer: 2, autumn: 3, winter: 4 };
+  const sortedYs = Array.from(ysMap.entries()).sort((a, b) => {
+    const [ya, sa] = a[0].split("-");
+    const [yb, sb] = b[0].split("-");
+    if (Number(yb) !== Number(ya)) return Number(yb) - Number(ya);
+    return (seasonOrder[sb] || 0) - (seasonOrder[sa] || 0);
+  });
+
+  const seasonUl = document.getElementById("season-list");
+  seasonUl.innerHTML = sortedYs.length ? sortedYs.map(([key, info]) => `
+    <li><button type="button" class="side-btn ${activeYearSeason === key ? "is-active" : ""}" data-ys="${key}">
+      <span>${escapeHtml(info.label)}</span><span class="side-count">${info.count}</span>
+    </button></li>
+  `).join("") : `<li style="color:var(--text-muted);font-size:11px;">アーカイブなし</li>`;
+
+  seasonUl.querySelectorAll("[data-ys]").forEach(btn => {
     btn.addEventListener("click", () => {
-      activeSeason = activeSeason === btn.dataset.season ? null : btn.dataset.season;
+      activeYearSeason = activeYearSeason === btn.dataset.ys ? null : btn.dataset.ys;
       singlePostId = null;
       renderAll();
     });
@@ -634,17 +661,46 @@ function renderEntries() {
   const statusEl = document.getElementById("status-label");
   const clearBtn = document.getElementById("clear-filter-btn");
 
-  const hasFilter = Boolean(activeCategory || activeSeason || searchQuery.trim());
+  const hasFilter = Boolean(activeCategory || activeYearSeason || searchQuery.trim());
   clearBtn.style.display = hasFilter ? "inline-block" : "none";
 
-  if (activeTab === "sousaku") {
-    statusEl.textContent = "創作・サークル";
+  // トップは記事を出さず、案内のみ
+  if (activeTab === "home" && !hasFilter && !singlePostId) {
+    statusEl.textContent = "トップ";
     container.innerHTML = `
       <article class="entry">
-        <h2 class="entry-title">霧雨巡録社</h2>
+        <h2 class="entry-title">案内</h2>
         <div class="entry-content">
-          <p>サークル「霧雨巡録社」のポータル・作品置き場へのリンクです。</p>
-          <p><a href="https://itsukusimazinnja.github.io/kuroha08/index.html#entranceBody" target="_blank" rel="noopener noreferrer">霧雨巡録社サイトを開く</a></p>
+          <p>暮葉畏啓のメインブログです。上のメニューから見たいコーナーを選んでください。</p>
+          <p>・日記・購入品：日常の記録と買ったものの話<br>
+          ・アニメ感想：作品ごとの感想まとめ<br>
+          ・画像一覧：記事内の画像をまとめて閲覧<br>
+          ・イラスト：絵置き場<br>
+          ・創作：小説・ゲーム・音楽などのまとめ</p>
+        </div>
+      </article>
+    `;
+    return;
+  }
+
+  if (activeTab === "sousaku") {
+    statusEl.textContent = "創作";
+    const rows = CREATIVE_WORKS.map(w => `
+      <tr>
+        <td>${escapeHtml(w.title)}</td>
+        <td>${escapeHtml(w.kind)}</td>
+        <td>${escapeHtml(w.status)}</td>
+      </tr>
+    `).join("");
+    container.innerHTML = `
+      <article class="entry">
+        <h2 class="entry-title">作品一覧</h2>
+        <div class="entry-content">
+          <table class="works-table">
+            <thead><tr><th>作品名</th><th>種別</th><th>状態</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <p>サークル入口：<a href="https://itsukusimazinnja.github.io/kuroha08/index.html#entranceBody" target="_blank" rel="noopener noreferrer">霧雨巡録社</a></p>
         </div>
       </article>
     `;
@@ -688,7 +744,7 @@ function renderEntries() {
       const post = pool[idx];
       const prev = pool[idx + 1] || null;
       const next = pool[idx - 1] || null;
-      statusEl.textContent = activeTab === "reviews" ? "アニメ感想" : "記事詳細";
+      statusEl.textContent = activeTab === "reviews" ? "アニメ感想" : "日記・購入品";
 
       const imgs = (post.images || []).map(it => `
         <div class="entry-img-wrap">
@@ -727,16 +783,15 @@ function renderEntries() {
   if ((activeTab === "main" || activeTab === "reviews") && activeCategory) {
     list = list.filter(p => p.category === activeCategory);
   }
-  if (activeSeason) {
-    const sObj = SEASONS.find(s => s.key === activeSeason);
-    if (sObj) list = list.filter(p => sObj.months.includes(p.monthNum));
+  if (activeYearSeason) {
+    list = list.filter(p => p.yearSeasonKey === activeYearSeason);
   }
   if (searchQuery.trim()) {
     const q = searchQuery.trim().toLowerCase();
     list = list.filter(p => (p.title + p.body + p.category).toLowerCase().includes(q));
   }
 
-  const tabLabel = activeTab === "home" ? "トップ（最新記事）" : activeTab === "reviews" ? "アニメ感想" : "日記・購入品";
+  const tabLabel = activeTab === "reviews" ? "アニメ感想" : "日記・購入品";
   statusEl.textContent = `${tabLabel}（${list.length}件）`;
 
   if (!list.length) {
@@ -810,7 +865,7 @@ async function init() {
 
   document.getElementById("clear-filter-btn").addEventListener("click", () => {
     activeCategory = null;
-    activeSeason = null;
+    activeYearSeason = null;
     searchQuery = "";
     document.getElementById("search-input").value = "";
     renderAll();
