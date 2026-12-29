@@ -78,7 +78,6 @@ a:hover {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
-  cursor: pointer;
 }
 
 #blog-title::before {
@@ -102,24 +101,6 @@ a:hover {
   color: #fff;
   text-decoration: none;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-}
-
-.hero-source-link {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  z-index: 2;
-  padding: 2px 8px;
-  font-size: 11px;
-  color: #fff;
-  background: rgba(20, 35, 50, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  text-decoration: none;
-}
-.hero-source-link:hover {
-  background: rgba(20, 35, 50, 0.92);
-  color: #fff;
-  text-decoration: none;
 }
 
 /* 横並びナビ */
@@ -448,9 +429,8 @@ a:hover {
 </head>
 <body>
 <div class="site-shell">
-  <header id="blog-title" title="タップしてこの画像のアップロード先を開く">
+  <header id="blog-title">
     <h1 id="title"><a href="#top" data-tab="home">暮葉畏啓のメインブログ</a></h1>
-    <a id="hero-source-link" class="hero-source-link" href="#top" target="_blank" rel="noopener noreferrer">画像を開く</a>
   </header>
 
   <nav class="global-nav" aria-label="メインメニュー">
@@ -509,6 +489,12 @@ const DIARY_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4PVI-Q
 const ERA_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwipaAsq4EqkthnFiwQkgusAvb_eBxqFFQq-FokfGDTKVG2GZMkGpfZ4sxTAlymoBpIOHR-bo7hXNY/pub?output=csv";
 const HERO_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSB26fBp2dS9HSYpeCiy9kzMVyNqkDDa5dUTY-N41_LcI9smiHptpvw6CW_GJM-dtz4SPclEcGtQ2--/pub?output=csv";
 
+// デフォルトのトップ風景写真（CSV側と合算してランダム表示）
+const DEFAULT_HERO_PHOTOS = [
+  "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg",
+  "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg"
+];
+
 const FIXED_CATEGORIES = [
   "日記",
   "ストライクウィッチーズ",
@@ -521,8 +507,6 @@ const FIXED_CATEGORIES = [
   "その他"
 ];
 
-let heroItems = [];
-let currentHero = null;
 let mainPosts = [];
 let reviewPosts = [];
 let illustItems = [];
@@ -538,32 +522,12 @@ let appliedFilter = {
 const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const replaceAuthor = (s) => String(s ?? "").replaceAll("奏啓", "暮葉畏啓");
 
-function applyRandomHeroPhoto() {
+function applyRandomHeroPhoto(extraUrls = []) {
+  const pool = Array.from(new Set([...DEFAULT_HERO_PHOTOS, ...extraUrls].filter(Boolean)));
+  if (!pool.length) return;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
   const header = document.getElementById("blog-title");
-  const linkEl = document.getElementById("hero-source-link");
-  if (!heroItems.length) {
-    currentHero = null;
-    if (header) {
-      header.style.backgroundImage = "none";
-      delete header.dataset.viewUrl;
-    }
-    if (linkEl) {
-      linkEl.href = "#top";
-      linkEl.style.display = "none";
-    }
-    return;
-  }
-
-  const picked = heroItems[Math.floor(Math.random() * heroItems.length)];
-  currentHero = picked;
-  if (header) {
-    header.style.backgroundImage = `url("${picked.src}")`;
-    header.dataset.viewUrl = picked.viewUrl;
-  }
-  if (linkEl) {
-    linkEl.href = picked.viewUrl;
-    linkEl.style.display = "inline-block";
-  }
+  if (header) header.style.backgroundImage = `url("${picked}")`;
 }
 
 function extractDriveFileId(rawUrl) {
@@ -591,18 +555,15 @@ function parseImageItems(rawValue) {
 function parseHeroCsv(csvText) {
   const rows = parseCsvMatrix(csvText);
   const headers = (rows.shift() || []).map(h => h.trim());
-  let imgColIndex = headers.findIndex(h => h === "画像");
-  if (imgColIndex === -1) imgColIndex = headers.findIndex(h => h.includes("画像"));
-  if (imgColIndex === -1) return [];
-
-  const items = [];
+  const urls = [];
   rows.forEach(r => {
     if (!r.some(c => c.trim())) return;
-    const raw = (r[imgColIndex] || "").trim();
-    if (!raw) return;
-    parseImageItems(raw).forEach(item => items.push(item));
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+    const raw = obj["画像"] || obj["写真"] || obj["トップ画像"] || "";
+    parseImageItems(raw).forEach(item => urls.push(item.src));
   });
-  return items;
+  return urls;
 }
 
 function parseDateValue(d) {
@@ -756,6 +717,7 @@ function renderBodyWithInlineImages(post) {
     const trimmed = line.trim();
     if (!trimmed) return;
 
+    // 1行の中に「挿絵1」などが複数あっても順次展開
     const replaced = trimmed.replace(/挿絵([0-9０-９]+)/g, (match, numStr) => {
       const normalized = numStr.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
       const idx = parseInt(normalized, 10) - 1;
@@ -766,10 +728,12 @@ function renderBodyWithInlineImages(post) {
       return match;
     });
 
-    const htmlBlock = `<p>${replaced}</p>`.replace(/<p>\s*<\/p>/g, "");
+    const htmlBlock = `<p>${replaced}</p>`
+      .replace(/<p>\s*<\/p>/g, "");
     if (htmlBlock) renderedBlocks.push(htmlBlock);
   });
 
+  // 本文中で一度も挿絵指定されなかった画像だけを先頭にまとめて表示
   const unusedImgsHtml = images
     .map((item, idx) => usedIndexes.has(idx) ? "" : toImgHtml(item))
     .join("");
@@ -1071,18 +1035,8 @@ function renderEntries() {
 }
 
 async function init() {
+  // まずデフォルト画像で即描画
   applyRandomHeroPhoto();
-
-  const blogTitle = document.getElementById("blog-title");
-  blogTitle?.addEventListener("click", () => {
-    if (currentHero?.viewUrl) {
-      window.open(currentHero.viewUrl, "_blank", "noopener,noreferrer");
-    }
-  });
-
-  document.getElementById("hero-source-link")?.addEventListener("click", (e) => {
-    e.stopPropagation();
-  });
 
   const [m, r, d, e, h] = await Promise.allSettled([
     fetch(FEED_URL).then(res => res.text()),
@@ -1093,8 +1047,8 @@ async function init() {
   ]);
 
   if (h.status === "fulfilled") {
-    heroItems = parseHeroCsv(h.value);
-    applyRandomHeroPhoto();
+    const heroUrls = parseHeroCsv(h.value);
+    if (heroUrls.length) applyRandomHeroPhoto(heroUrls);
   }
 
   const mainCsv = m.status === "fulfilled" ? parseMainCsv(m.value) : [];
@@ -1104,7 +1058,7 @@ async function init() {
   reviewPosts = r.status === "fulfilled" ? parseReviewCsv(r.value).sort((a, b) => b.dateSort - a.dateSort) : [];
   illustItems = e.status === "fulfilled" ? parseEraCsv(e.value) : [];
 
-  document.querySelectorAll(".nav-btn[data-tab]").forEach(el => {
+  document.querySelectorAll(".nav-btn[data-tab], #title a[data-tab]").forEach(el => {
     el.addEventListener("click", (e) => {
       if (el.tagName === "A") e.preventDefault();
       activeTab = el.dataset.tab;
@@ -1115,18 +1069,6 @@ async function init() {
       populateSearchSelects();
       renderEntries();
     });
-  });
-
-  document.getElementById("title a")?.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    activeTab = "home";
-    singlePostId = null;
-    appliedFilter = { mode: "none", value: "" };
-    document.getElementById("search-keyword").value = "";
-    syncNav();
-    populateSearchSelects();
-    renderEntries();
   });
 
   document.getElementById("search-form").addEventListener("submit", (e) => {
