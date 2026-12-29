@@ -78,6 +78,7 @@ a:hover {
   background-position: center;
   background-size: cover;
   background-repeat: no-repeat;
+  cursor: pointer;
 }
 
 #blog-title::before {
@@ -101,6 +102,24 @@ a:hover {
   color: #fff;
   text-decoration: none;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+}
+
+.hero-source-link {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: #fff;
+  background: rgba(20, 35, 50, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  text-decoration: none;
+}
+.hero-source-link:hover {
+  background: rgba(20, 35, 50, 0.92);
+  color: #fff;
+  text-decoration: none;
 }
 
 /* 横並びナビ */
@@ -183,6 +202,11 @@ a:hover {
 .search-select {
   min-width: 145px;
 }
+.search-select:disabled {
+  background: #f0eee9;
+  color: #888;
+  cursor: not-allowed;
+}
 .search-submit-btn {
   padding: 6px 14px;
   border: 1px solid var(--accent-blue);
@@ -240,7 +264,7 @@ a:hover {
 
 .entry-content p { margin: 0 0 12px; }
 
-.entry-img-wrap { margin: 12px 0 14px; }
+.entry-img-wrap { margin: 12px 0 16px; }
 .entry-img-wrap img {
   max-width: 100%;
   height: auto;
@@ -277,23 +301,87 @@ a:hover {
 }
 .pager-btn:disabled { color: #aaa; cursor: default; }
 
-/* 創作リスト */
-.works-table {
+/* イラスト（二段グリッド・説明文は画像の下） */
+.illust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 18px;
+}
+.illust-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line-gray);
+}
+.illust-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.illust-media {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.illust-media img {
   width: 100%;
-  border-collapse: collapse;
-  margin: 12px 0 18px;
+  height: auto;
+  display: block;
+  border: 1px solid var(--line-gray);
+}
+.illust-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-main);
+  white-space: pre-wrap;
+}
+
+/* 創作タブ */
+.sousaku-intro {
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  background: var(--bg-sidebar);
+  border-left: 3px solid var(--accent-blue);
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+.sousaku-section {
+  padding: 18px 0 22px;
+  border-bottom: 1px solid var(--line-gray);
+}
+.sousaku-section:last-child {
+  border-bottom: none;
+}
+.sousaku-work-title {
+  margin: 0 0 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent-blue);
+  font-family: var(--font-mincho);
+  font-size: 1.18rem;
+  font-weight: 600;
+}
+.sousaku-work-desc {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+}
+.sousaku-sublist {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid var(--line-gray);
+}
+.sousaku-sublist li {
+  margin-bottom: 10px;
   font-size: 13px;
 }
-.works-table th,
-.works-table td {
-  border: 1px solid var(--line-gray);
-  padding: 8px 10px;
-  text-align: left;
-  vertical-align: top;
+.sousaku-sublist li:last-child {
+  margin-bottom: 0;
 }
-.works-table th {
-  background: var(--bg-nav);
+.sousaku-subname {
   font-weight: 700;
+  display: block;
 }
 
 /* アメブロ風 画像一覧 */
@@ -353,12 +441,16 @@ a:hover {
   #box2 { border-top: 1px solid var(--line-gray); }
   .photo-grid { grid-template-columns: repeat(2, 1fr); }
 }
+@media (max-width: 560px) {
+  .illust-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
 <div class="site-shell">
-  <header id="blog-title">
+  <header id="blog-title" title="タップしてこの画像のアップロード先を開く">
     <h1 id="title"><a href="#top" data-tab="home">暮葉畏啓のメインブログ</a></h1>
+    <a id="hero-source-link" class="hero-source-link" href="#top" target="_blank" rel="noopener noreferrer">画像を開く</a>
   </header>
 
   <nav class="global-nav" aria-label="メインメニュー">
@@ -366,7 +458,7 @@ a:hover {
     <button type="button" class="nav-btn" data-tab="main">日記・購入品</button>
     <button type="button" class="nav-btn" data-tab="reviews">アニメ感想</button>
     <button type="button" class="nav-btn" data-tab="photos">画像一覧</button>
-    <a class="nav-btn" href="./era.html">イラスト</a>
+    <button type="button" class="nav-btn" data-tab="illust">イラスト</button>
     <button type="button" class="nav-btn" data-tab="sousaku">創作</button>
   </nav>
 
@@ -414,12 +506,8 @@ a:hover {
 const FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_tZyUgqvJiiIRoxBdRyr1X-bSOE1ixcHwZ3jp5I1mqrWtBnQE7oimk0LQQZ5Sqn0IMoQLMvge95iy/pub?output=csv";
 const REVIEW_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_71em7uD6nSjPn6osEDEHQO_D1XGfYbpNvU8gWwPZxUd2Q5XT44S0bNpe7pQb14RZlV3ZEmr9YpG4/pub?output=csv";
 const DIARY_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4PVI-Q6gWL2sJ9A7NxLMUPGiTVKIkLF-UeA2MynG2jr4zQQdo15ntJvuaRC25S1NY-rPcbhDfkXvt/pub?output=csv";
-
-// トップ風景写真：追加したいURLをここに並べる
-const HERO_PHOTOS = [
-  "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg",
-  "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg"
-];
+const ERA_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwipaAsq4EqkthnFiwQkgusAvb_eBxqFFQq-FokfGDTKVG2GZMkGpfZ4sxTAlymoBpIOHR-bo7hXNY/pub?output=csv";
+const HERO_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSB26fBp2dS9HSYpeCiy9kzMVyNqkDDa5dUTY-N41_LcI9smiHptpvw6CW_GJM-dtz4SPclEcGtQ2--/pub?output=csv";
 
 const FIXED_CATEGORIES = [
   "日記",
@@ -433,16 +521,12 @@ const FIXED_CATEGORIES = [
   "その他"
 ];
 
-const CREATIVE_WORKS = [
-  { title: "偏差値71の妖怪怪異譚", kind: "小説", status: "公開中" },
-  { title: "ＡＴＯＭＯＳＰＨＥＲＥ", kind: "小説", status: "連載中" },
-  { title: "白狼神社のおみくじ", kind: "ゲーム", status: "公開中" },
-  { title: "幽玄の蒼い空", kind: "音楽", status: "公開中" }
-];
-
+let heroItems = [];
+let currentHero = null;
 let mainPosts = [];
 let reviewPosts = [];
-let activeTab = "home"; // home | main | reviews | photos | sousaku
+let illustItems = [];
+let activeTab = "home"; // home | main | reviews | photos | illust | sousaku
 let singlePostId = null;
 
 // 「決定」を押したときに確定する単一モード検索条件（重複ロックなし）
@@ -455,10 +539,31 @@ const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&l
 const replaceAuthor = (s) => String(s ?? "").replaceAll("奏啓", "暮葉畏啓");
 
 function applyRandomHeroPhoto() {
-  if (!HERO_PHOTOS.length) return;
-  const picked = HERO_PHOTOS[Math.floor(Math.random() * HERO_PHOTOS.length)];
   const header = document.getElementById("blog-title");
-  if (header) header.style.backgroundImage = `url("${picked}")`;
+  const linkEl = document.getElementById("hero-source-link");
+  if (!heroItems.length) {
+    currentHero = null;
+    if (header) {
+      header.style.backgroundImage = "none";
+      delete header.dataset.viewUrl;
+    }
+    if (linkEl) {
+      linkEl.href = "#top";
+      linkEl.style.display = "none";
+    }
+    return;
+  }
+
+  const picked = heroItems[Math.floor(Math.random() * heroItems.length)];
+  currentHero = picked;
+  if (header) {
+    header.style.backgroundImage = `url("${picked.src}")`;
+    header.dataset.viewUrl = picked.viewUrl;
+  }
+  if (linkEl) {
+    linkEl.href = picked.viewUrl;
+    linkEl.style.display = "inline-block";
+  }
 }
 
 function extractDriveFileId(rawUrl) {
@@ -481,6 +586,23 @@ function parseImageItems(rawValue) {
       viewUrl: fileId ? `https://drive.google.com/file/d/${fileId}/view` : raw
     };
   });
+}
+
+function parseHeroCsv(csvText) {
+  const rows = parseCsvMatrix(csvText);
+  const headers = (rows.shift() || []).map(h => h.trim());
+  let imgColIndex = headers.findIndex(h => h === "画像");
+  if (imgColIndex === -1) imgColIndex = headers.findIndex(h => h.includes("画像"));
+  if (imgColIndex === -1) return [];
+
+  const items = [];
+  rows.forEach(r => {
+    if (!r.some(c => c.trim())) return;
+    const raw = (r[imgColIndex] || "").trim();
+    if (!raw) return;
+    parseImageItems(raw).forEach(item => items.push(item));
+  });
+  return items;
 }
 
 function parseDateValue(d) {
@@ -552,7 +674,6 @@ function parseDiaryCsv(text) {
     const o = {};
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
 
-    // フォーム順：タイトル、日付、画像、本文（タイムスタンプ列がある場合は1つずらしてフォールバック）
     const titleVal = o["タイトル"] || o["記事のタイトル"] || r[1] || "無題";
     const dateVal = o["日付"] || o["タイムスタンプ"] || r[2] || r[0] || "";
     const imageVal = o["画像"] || o["挿入したい画像"] || r[3] || "";
@@ -599,6 +720,63 @@ function parseReviewCsv(text) {
   });
 }
 
+function parseEraCsv(csvText) {
+  const rows = parseCsvMatrix(csvText);
+  const headers = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(c => c.trim())).map((r, i) => {
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+    return {
+      id: `illust-${i}`,
+      category: (obj["カテゴリ"] || obj["カテゴリー"] || "その他").trim(),
+      images: parseImageItems(obj["画像"] || ""),
+      text: (obj["文"] || obj["説明"] || "").trim()
+    };
+  });
+}
+
+// 本文中の「挿絵1」「挿絵2」…（全角数字対応）を画像タグに置換
+function renderBodyWithInlineImages(post) {
+  const images = post.images || [];
+  const usedIndexes = new Set();
+  const safeBody = escapeHtml(post.body || "");
+
+  const toImgHtml = (item) => `
+    <div class="entry-img-wrap">
+      <a href="${escapeHtml(item.viewUrl)}" target="_blank" rel="noopener noreferrer">
+        <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+    </div>
+  `;
+
+  const lines = safeBody.split(/\r?\n/);
+  const renderedBlocks = [];
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+
+    const replaced = trimmed.replace(/挿絵([0-9０-９]+)/g, (match, numStr) => {
+      const normalized = numStr.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      const idx = parseInt(normalized, 10) - 1;
+      if (idx >= 0 && idx < images.length) {
+        usedIndexes.add(idx);
+        return `</p>${toImgHtml(images[idx])}<p>`;
+      }
+      return match;
+    });
+
+    const htmlBlock = `<p>${replaced}</p>`.replace(/<p>\s*<\/p>/g, "");
+    if (htmlBlock) renderedBlocks.push(htmlBlock);
+  });
+
+  const unusedImgsHtml = images
+    .map((item, idx) => usedIndexes.has(idx) ? "" : toImgHtml(item))
+    .join("");
+
+  return unusedImgsHtml + renderedBlocks.join("");
+}
+
 function syncNav() {
   document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
     btn.classList.toggle("is-active", btn.dataset.tab === activeTab);
@@ -609,34 +787,44 @@ function populateSearchSelects() {
   const catSel = document.getElementById("filter-category");
   const seasonSel = document.getElementById("filter-season");
 
-  if (activeTab === "reviews") {
+  if (activeTab === "illust") {
+    const cats = Array.from(new Set(illustItems.map(i => i.category).filter(Boolean)));
+    catSel.innerHTML = `<option value="">カテゴリー（すべて）</option>` +
+      cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+    seasonSel.innerHTML = `<option value="">年代・季節（日時未設定）</option>`;
+    seasonSel.disabled = true;
+  } else if (activeTab === "reviews") {
+    seasonSel.disabled = false;
     const works = Array.from(new Set(reviewPosts.map(p => p.category).filter(Boolean))).sort();
     catSel.innerHTML = `<option value="">作品（すべて）</option>` +
       works.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join("");
   } else {
+    seasonSel.disabled = false;
     const extraCats = Array.from(new Set(mainPosts.map(p => p.category).filter(Boolean)));
     const cats = Array.from(new Set([...FIXED_CATEGORIES, ...extraCats]));
     catSel.innerHTML = `<option value="">カテゴリー（すべて）</option>` +
       cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
   }
 
-  const pool = activeTab === "reviews" ? reviewPosts : mainPosts;
-  const seasonOrder = { spring: 1, summer: 2, autumn: 3, winter: 4 };
-  const ysMap = new Map();
-  pool.forEach(p => {
-    if (p.yearSeasonKey && !ysMap.has(p.yearSeasonKey)) {
-      ysMap.set(p.yearSeasonKey, p.yearSeasonLabel);
-    }
-  });
-  const sortedYs = Array.from(ysMap.entries()).sort((a, b) => {
-    const [ya, sa] = a[0].split("-");
-    const [yb, sb] = b[0].split("-");
-    if (Number(yb) !== Number(ya)) return Number(yb) - Number(ya);
-    return (seasonOrder[sb] || 0) - (seasonOrder[sa] || 0);
-  });
+  if (activeTab !== "illust") {
+    const pool = activeTab === "reviews" ? reviewPosts : mainPosts;
+    const seasonOrder = { spring: 1, summer: 2, autumn: 3, winter: 4 };
+    const ysMap = new Map();
+    pool.forEach(p => {
+      if (p.yearSeasonKey && !ysMap.has(p.yearSeasonKey)) {
+        ysMap.set(p.yearSeasonKey, p.yearSeasonLabel);
+      }
+    });
+    const sortedYs = Array.from(ysMap.entries()).sort((a, b) => {
+      const [ya, sa] = a[0].split("-");
+      const [yb, sb] = b[0].split("-");
+      if (Number(yb) !== Number(ya)) return Number(yb) - Number(ya);
+      return (seasonOrder[sb] || 0) - (seasonOrder[sa] || 0);
+    });
 
-  seasonSel.innerHTML = `<option value="">年代・季節（すべて）</option>` +
-    sortedYs.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join("");
+    seasonSel.innerHTML = `<option value="">年代・季節（すべて）</option>` +
+      sortedYs.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join("");
+  }
 
   catSel.value = appliedFilter.mode === "category" ? appliedFilter.value : "";
   seasonSel.value = appliedFilter.mode === "season" ? appliedFilter.value : "";
@@ -660,8 +848,8 @@ function renderEntries() {
           <p>・日記・購入品：日常の記録と買ったものの話<br>
           ・アニメ感想：作品ごとの感想まとめ<br>
           ・画像一覧：日記・購入品の画像をまとめて閲覧<br>
-          ・イラスト：絵置き場<br>
-          ・創作：小説・ゲーム・音楽などのまとめ</p>
+          ・イラスト：二次元イラスト置き場<br>
+          ・創作：小説・ゲーム・伝承・サークル作品のまとめ</p>
         </div>
       </article>
     `;
@@ -670,25 +858,89 @@ function renderEntries() {
 
   if (activeTab === "sousaku") {
     statusEl.textContent = "創作";
-    const rows = CREATIVE_WORKS.map(w => `
-      <tr>
-        <td>${escapeHtml(w.title)}</td>
-        <td>${escapeHtml(w.kind)}</td>
-        <td>${escapeHtml(w.status)}</td>
-      </tr>
-    `).join("");
     container.innerHTML = `
-      <article class="entry">
-        <h2 class="entry-title">作品一覧</h2>
-        <div class="entry-content">
-          <table class="works-table">
-            <thead><tr><th>作品名</th><th>種別</th><th>状態</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-          <p>サークル入口：<a href="https://itsukusimazinnja.github.io/kuroha08/index.html#entranceBody" target="_blank" rel="noopener noreferrer">霧雨巡録社</a></p>
-        </div>
-      </article>
+      <div class="sousaku-intro">
+        私は『霧雨巡録社』にて活動しているクリエイターです。このサークルでは全世界の神話に独自の解釈を加え、独自に再構築した世界観を根本として様々な作品を展開しています。制作している作品は、厳かな古代書のようなものから可愛らしい美少女が活躍する萌え全開のものまであります。ですがそれら全てが実は同じ世界の出来事であり、霧雨巡録社が紡ぎ出す奇妙奇天烈な世界観をどうぞお楽しみください。
+      </div>
+
+      <section class="sousaku-section">
+        <h2 class="sousaku-work-title">『雪蝶異仏』</h2>
+        <p class="sousaku-work-desc">霧雨巡録社の世界観で成り立つ平成の西宮市を舞台にした、萌えと伝奇のノベルゲーム。<br>現在鋭意製作中。</p>
+        <p class="sousaku-work-desc"><a href="https://itsukusimazinnja.github.io/kuroha08/summer.html" target="_blank" rel="noopener noreferrer">作品ページを開く →</a></p>
+      </section>
+
+      <section class="sousaku-section">
+        <h2 class="sousaku-work-title">シリーズ『遊巖界花』</h2>
+        <p class="sousaku-work-desc">祖父の奏葉による記録</p>
+        <p class="sousaku-work-desc"><a href="https://itsukusimazinnja.github.io/kuroha08/kokuroku.html" target="_blank" rel="noopener noreferrer">シリーズページを開く →</a></p>
+        <ul class="sousaku-sublist">
+          <li><span class="sousaku-subname">『遊楽蝶祭』</span>ひらり、ふわり、からり、さらり。今宵も蒼き蝶は夜を跳ねる</li>
+          <li><span class="sousaku-subname">『巖窟真譚』</span>鬼が睨めば子は止まる。巖窟の底で今日も遊びなさい。</li>
+          <li><span class="sousaku-subname">『高界記』</span>高千穂を覆った七つの雲の物語</li>
+          <li><span class="sousaku-subname">『病麓献花』</span>奏葉の最期の記録。</li>
+        </ul>
+      </section>
+
+      <section class="sousaku-section">
+        <h2 class="sousaku-work-title">『買物独案内』</h2>
+        <p class="sousaku-work-desc">美食家 萩野雄介による各地域の買物独案内</p>
+        <p class="sousaku-work-desc"><a href="https://itsukusimazinnja.github.io/kuroha08/kaimono.html" target="_blank" rel="noopener noreferrer">作品ページを開く →</a></p>
+      </section>
+
+      <section class="sousaku-section">
+        <h2 class="sousaku-work-title">シリーズ『天都怪異譚』</h2>
+        <p class="sousaku-work-desc">天都宿禰による巡録奏社の世界の記録</p>
+        <p class="sousaku-work-desc"><a href="https://itsukusimazinnja.github.io/kuroha08/word.html" target="_blank" rel="noopener noreferrer">シリーズページを開く →</a></p>
+        <ul class="sousaku-sublist">
+          <li><span class="sousaku-subname">天都怪異譚</span>天都宿禰によるこの世界の記録。霧雨巡録社に代々伝わる世間から隠され続けた伝承が語られる</li>
+          <li><span class="sousaku-subname">遠世伝承</span>遠い世界の伝承</li>
+          <li><span class="sousaku-subname">高尾伝承</span>高尾の山懐と麓の集落に語り継がれる土着信仰と怪異の記録</li>
+          <li><span class="sousaku-subname">高千穂伝承</span>雲まで届く背の高い台地に暮らす大火人の降臨・秘祭・神々の記録</li>
+          <li><span class="sousaku-subname">白泉伝承</span>緋永に伝わる白蛇信仰の記録</li>
+          <li><span class="sousaku-subname">天誅火人譚</span>怪異に干渉する火人達の記録</li>
+          <li><span class="sousaku-subname">能登豪傑物語</span>秋津島を渡り歩いた放浪の民 能登一族の記録</li>
+          <li><span class="sousaku-subname">深草村伝承</span>月神信仰で名高い真淵人で語り継がれた月の記録</li>
+        </ul>
+      </section>
     `;
+    return;
+  }
+
+  if (activeTab === "illust") {
+    let list = illustItems.slice();
+    let filterNote = "";
+    if (appliedFilter.mode === "keyword" && appliedFilter.value) {
+      const q = appliedFilter.value.toLowerCase();
+      list = list.filter(i => (i.category + " " + i.text).toLowerCase().includes(q));
+      filterNote = ` / キーワード: ${appliedFilter.value}`;
+    } else if (appliedFilter.mode === "category" && appliedFilter.value) {
+      list = list.filter(i => i.category === appliedFilter.value);
+      filterNote = ` / ${appliedFilter.value}`;
+    }
+
+    statusEl.textContent = `イラスト（${list.length}件）${filterNote}`;
+
+    if (!list.length) {
+      container.innerHTML = `<p style="color:var(--text-muted);">該当するイラストはありません。</p>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="illust-grid">${list.map(item => {
+      const imgs = item.images.map(img => `
+        <a href="${escapeHtml(img.viewUrl)}" target="_blank" rel="noopener noreferrer">
+          <img src="${escapeHtml(img.src)}" alt="" loading="lazy" referrerpolicy="no-referrer">
+        </a>
+      `).join("");
+      const mediaHtml = imgs ? `<div class="illust-media">${imgs}</div>` : "";
+      const textHtml = item.text ? `<p class="illust-text">${escapeHtml(item.text)}</p>` : "";
+      return `
+        <div class="illust-card">
+          <div class="illust-meta">${escapeHtml(item.category)}</div>
+          ${mediaHtml}
+          ${textHtml}
+        </div>
+      `;
+    }).join("")}</div>`;
     return;
   }
 
@@ -740,15 +992,7 @@ function renderEntries() {
       const next = pool[idx - 1] || null;
       statusEl.textContent = activeTab === "reviews" ? "アニメ感想" : "日記・購入品";
 
-      const imgs = (post.images || []).map(it => `
-        <div class="entry-img-wrap">
-          <a href="${escapeHtml(it.viewUrl)}" target="_blank" rel="noopener noreferrer">
-            <img src="${escapeHtml(it.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer">
-          </a>
-        </div>
-      `).join("");
-
-      const bodyHtml = escapeHtml(post.body).split(/\r?\n/).filter(Boolean).map(l => `<p>${l}</p>`).join("");
+      const contentHtml = renderBodyWithInlineImages(post);
       const monoHtml = post.monologue.trim()
         ? `<div class="entry-monologue"><div class="entry-monologue-label">独白</div>${escapeHtml(post.monologue).split(/\r?\n/).filter(Boolean).map(l => `<p>${l}</p>`).join("")}</div>`
         : "";
@@ -757,7 +1001,7 @@ function renderEntries() {
         <article class="entry">
           <div class="entry-meta">${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</div>
           <h2 class="entry-title">${escapeHtml(post.title)}</h2>
-          <div class="entry-content">${imgs}${bodyHtml}${monoHtml}</div>
+          <div class="entry-content">${contentHtml}${monoHtml}</div>
           <div class="entry-pager">
             <button type="button" class="pager-btn" id="prev-post-btn" ${prev ? "" : "disabled"}>← 前の記事</button>
             <button type="button" class="pager-btn" id="back-list-btn">一覧へ戻る</button>
@@ -797,7 +1041,12 @@ function renderEntries() {
   }
 
   container.innerHTML = list.map(post => {
-    const preview = escapeHtml(post.body).split(/\r?\n/).filter(Boolean).slice(0, 3).join("<br>");
+    const preview = escapeHtml(post.body)
+      .replace(/挿絵[0-9０-９]+/g, "")
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .slice(0, 3)
+      .join("<br>");
     const thumb = post.images && post.images[0]
       ? `<div class="entry-img-wrap"><img src="${escapeHtml(post.images[0].src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-height:240px;width:auto;"></div>`
       : "";
@@ -824,19 +1073,38 @@ function renderEntries() {
 async function init() {
   applyRandomHeroPhoto();
 
-  const [m, r, d] = await Promise.allSettled([
+  const blogTitle = document.getElementById("blog-title");
+  blogTitle?.addEventListener("click", () => {
+    if (currentHero?.viewUrl) {
+      window.open(currentHero.viewUrl, "_blank", "noopener,noreferrer");
+    }
+  });
+
+  document.getElementById("hero-source-link")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+  });
+
+  const [m, r, d, e, h] = await Promise.allSettled([
     fetch(FEED_URL).then(res => res.text()),
     fetch(REVIEW_FEED_URL).then(res => res.text()),
-    fetch(DIARY_FEED_URL).then(res => res.text())
+    fetch(DIARY_FEED_URL).then(res => res.text()),
+    fetch(ERA_FEED_URL).then(res => res.text()),
+    fetch(HERO_FEED_URL).then(res => res.text())
   ]);
+
+  if (h.status === "fulfilled") {
+    heroItems = parseHeroCsv(h.value);
+    applyRandomHeroPhoto();
+  }
 
   const mainCsv = m.status === "fulfilled" ? parseMainCsv(m.value) : [];
   const diaryCsv = d.status === "fulfilled" ? parseDiaryCsv(d.value) : [];
 
   mainPosts = [...mainCsv, ...diaryCsv].sort((a, b) => b.dateSort - a.dateSort);
   reviewPosts = r.status === "fulfilled" ? parseReviewCsv(r.value).sort((a, b) => b.dateSort - a.dateSort) : [];
+  illustItems = e.status === "fulfilled" ? parseEraCsv(e.value) : [];
 
-  document.querySelectorAll(".nav-btn[data-tab], #title a[data-tab]").forEach(el => {
+  document.querySelectorAll(".nav-btn[data-tab]").forEach(el => {
     el.addEventListener("click", (e) => {
       if (el.tagName === "A") e.preventDefault();
       activeTab = el.dataset.tab;
@@ -847,6 +1115,18 @@ async function init() {
       populateSearchSelects();
       renderEntries();
     });
+  });
+
+  document.getElementById("title a")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    activeTab = "home";
+    singlePostId = null;
+    appliedFilter = { mode: "none", value: "" };
+    document.getElementById("search-keyword").value = "";
+    syncNav();
+    populateSearchSelects();
+    renderEntries();
   });
 
   document.getElementById("search-form").addEventListener("submit", (e) => {
@@ -860,7 +1140,7 @@ async function init() {
       appliedFilter = { mode: "keyword", value: kw };
     } else if (cat) {
       appliedFilter = { mode: "category", value: cat };
-    } else if (season) {
+    } else if (season && activeTab !== "illust") {
       appliedFilter = { mode: "season", value: season };
     } else {
       appliedFilter = { mode: "none", value: "" };
