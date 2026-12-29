@@ -380,7 +380,7 @@ a:hover {
         </div>
         <div class="search-panel-row">
           <select id="filter-category" class="search-select">
-            <option value="">作品・カテゴリー（すべて）</option>
+            <option value="">カテゴリー（すべて）</option>
           </select>
           <select id="filter-season" class="search-select">
             <option value="">年代・季節（すべて）</option>
@@ -413,14 +413,9 @@ a:hover {
 <script>
 const FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_tZyUgqvJiiIRoxBdRyr1X-bSOE1ixcHwZ3jp5I1mqrWtBnQE7oimk0LQQZ5Sqn0IMoQLMvge95iy/pub?output=csv";
 const REVIEW_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_71em7uD6nSjPn6osEDEHQO_D1XGfYbpNvU8gWwPZxUd2Q5XT44S0bNpe7pQb14RZlV3ZEmr9YpG4/pub?output=csv";
-// 日記を別CSVで公開している場合はここにURLを入れる
-const DIARY_FEED_URL = "";
+const DIARY_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4PVI-Q6gWL2sJ9A7NxLMUPGiTVKIkLF-UeA2MynG2jr4zQQdo15ntJvuaRC25S1NY-rPcbhDfkXvt/pub?output=csv";
 
-// 日記側の画像URLをCSV外でも画像一覧に含めたい場合はここに追加
-const EXTRA_DIARY_PHOTOS = [
-  // { src: "https://...", title: "日記の写真", postId: "" }
-];
-
+// トップ風景写真：追加したいURLをここに並べる
 const HERO_PHOTOS = [
   "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg",
   "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg"
@@ -450,7 +445,7 @@ let reviewPosts = [];
 let activeTab = "home"; // home | main | reviews | photos | sousaku
 let singlePostId = null;
 
-// 「決定」を押したときに確定する検索条件（重複ロックを防ぐため単一モード＋都度更新）
+// 「決定」を押したときに確定する単一モード検索条件（重複ロックなし）
 let appliedFilter = {
   mode: "none", // "none" | "keyword" | "category" | "season"
   value: ""
@@ -509,13 +504,6 @@ function getYearSeason(d) {
   return { key: `${year}-winter`, label: `${year}年 冬` };
 }
 
-function normalizeCategory(rawCat, defaultCategory) {
-  const c = String(rawCat || "").trim();
-  if (!c) return defaultCategory;
-  if (c.includes("日記")) return "日記";
-  return c;
-}
-
 function parseCsvMatrix(csvText) {
   const rows = [];
   let row = [], val = "", q = false;
@@ -533,34 +521,56 @@ function parseCsvMatrix(csvText) {
   return rows;
 }
 
-function pickField(o, keys) {
-  for (const k of keys) {
-    if (o[k] && String(o[k]).trim()) return String(o[k]).trim();
-  }
-  return "";
-}
-
-function parseMainCsv(text, defaultCategory = "その他") {
+function parseMainCsv(text) {
   const rows = parseCsvMatrix(text);
   const headers = (rows.shift() || []).map(h => h.trim());
   return rows.filter(r => r.some(c => c.trim())).map((r, i) => {
     const o = {};
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
-    const rawDate = pickField(o, ["日付", "タイムスタンプ", "日時"]);
-    const imgCol = pickField(o, ["挿入したい画像", "画像", "写真", "画像URL", "日記画像"]);
+    const rawDate = o["日付"] || o["タイムスタンプ"] || "";
     const ys = getYearSeason(rawDate);
     return {
-      id: `${defaultCategory}-${i}-${rawDate}`,
-      source: defaultCategory === "日記" ? "diary" : "main",
-      title: replaceAuthor(pickField(o, ["記事のタイトル", "タイトル", "件名"]) || "無題"),
+      id: `main-${i}`,
+      source: "main",
+      title: replaceAuthor(o["記事のタイトル"] || "無題"),
       dateDisplay: formatDate(rawDate),
       dateSort: parseDateValue(rawDate),
       yearSeasonKey: ys ? ys.key : "",
       yearSeasonLabel: ys ? ys.label : "",
-      category: normalizeCategory(pickField(o, ["カテゴリー", "カテゴリ", "ジャンル"]), defaultCategory),
-      images: parseImageItems(imgCol),
-      body: replaceAuthor(pickField(o, ["本文", "内容"]) || ""),
-      monologue: replaceAuthor(pickField(o, ["独白"]) || "")
+      category: (o["カテゴリー"] || "その他").trim(),
+      images: parseImageItems(o["挿入したい画像"] || ""),
+      body: replaceAuthor(o["本文"] || ""),
+      monologue: replaceAuthor(o["独白"] || "")
+    };
+  });
+}
+
+function parseDiaryCsv(text) {
+  const rows = parseCsvMatrix(text);
+  const headers = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(c => c.trim())).map((r, i) => {
+    const o = {};
+    headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
+
+    // フォーム順：タイトル、日付、画像、本文（タイムスタンプ列がある場合は1つずらしてフォールバック）
+    const titleVal = o["タイトル"] || o["記事のタイトル"] || r[1] || "無題";
+    const dateVal = o["日付"] || o["タイムスタンプ"] || r[2] || r[0] || "";
+    const imageVal = o["画像"] || o["挿入したい画像"] || r[3] || "";
+    const bodyVal = o["本文"] || r[4] || "";
+    const ys = getYearSeason(dateVal);
+
+    return {
+      id: `diary-${i}`,
+      source: "diary",
+      title: replaceAuthor(titleVal.trim() || "無題"),
+      dateDisplay: formatDate(dateVal.trim()),
+      dateSort: parseDateValue(dateVal.trim()),
+      yearSeasonKey: ys ? ys.key : "",
+      yearSeasonLabel: ys ? ys.label : "",
+      category: "日記",
+      images: parseImageItems(imageVal),
+      body: replaceAuthor(bodyVal.trim()),
+      monologue: ""
     };
   });
 }
@@ -571,19 +581,19 @@ function parseReviewCsv(text) {
   return rows.filter(r => r.some(c => c.trim())).map((r, i) => {
     const o = {};
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
-    const rawDate = pickField(o, ["日付", "タイムスタンプ"]);
+    const rawDate = o["日付"] || o["タイムスタンプ"] || "";
     const ys = getYearSeason(rawDate);
     return {
       id: `review-${i}`,
       source: "review",
-      title: replaceAuthor(pickField(o, ["記事タイトル", "記事のタイトル", "タイトル"]) || "無題"),
+      title: replaceAuthor(o["記事タイトル"] || o["記事のタイトル"] || "無題"),
       dateDisplay: formatDate(rawDate),
       dateSort: parseDateValue(rawDate),
       yearSeasonKey: ys ? ys.key : "",
       yearSeasonLabel: ys ? ys.label : "",
-      category: replaceAuthor(pickField(o, ["作品タイトル", "作品名"]) || "その他"),
+      category: replaceAuthor(o["作品タイトル"] || o["作品名"] || "その他"),
       images: [],
-      body: replaceAuthor(pickField(o, ["本文"]) || ""),
+      body: replaceAuthor(o["本文"] || ""),
       monologue: ""
     };
   });
@@ -690,18 +700,18 @@ function renderEntries() {
         if (appliedFilter.mode === "keyword" && appliedFilter.value) {
           const q = appliedFilter.value.toLowerCase();
           if (!post.title.toLowerCase().includes(q) && !post.category.toLowerCase().includes(q)) return;
+        } else if (appliedFilter.mode === "category" && appliedFilter.value) {
+          if (post.category !== appliedFilter.value) return;
+        } else if (appliedFilter.mode === "season" && appliedFilter.value) {
+          if (post.yearSeasonKey !== appliedFilter.value) return;
         }
         tiles.push({ postId: post.id, title: post.title, src: img.src });
       });
     });
-    EXTRA_DIARY_PHOTOS.forEach(p => {
-      if (!p || !p.src) return;
-      tiles.push({ postId: p.postId || "", title: p.title || "日記画像", src: p.src });
-    });
 
     container.innerHTML = tiles.length
       ? `<div class="photo-grid">${tiles.map(t => `
-          <a class="photo-tile" href="${t.postId ? "#" + t.postId : t.src}" ${t.postId ? `data-jump-post="${t.postId}"` : `target="_blank" rel="noopener noreferrer"`} title="${escapeHtml(t.title)}">
+          <a class="photo-tile" href="#${t.postId}" data-jump-post="${t.postId}" title="${escapeHtml(t.title)}">
             <img src="${escapeHtml(t.src)}" alt="${escapeHtml(t.title)}" loading="lazy" referrerpolicy="no-referrer">
           </a>
         `).join("")}</div>`
@@ -763,7 +773,6 @@ function renderEntries() {
     }
   }
 
-  // 単一モードの絞り込み（重複ロックなし）
   let list = pool.slice();
   let filterNote = "";
   if (appliedFilter.mode === "keyword" && appliedFilter.value) {
@@ -815,20 +824,17 @@ function renderEntries() {
 async function init() {
   applyRandomHeroPhoto();
 
-  const tasks = [
-    fetch(FEED_URL).then(r => r.text()),
-    fetch(REVIEW_FEED_URL).then(r => r.text())
-  ];
-  if (DIARY_FEED_URL) tasks.push(fetch(DIARY_FEED_URL).then(r => r.text()));
+  const [m, r, d] = await Promise.allSettled([
+    fetch(FEED_URL).then(res => res.text()),
+    fetch(REVIEW_FEED_URL).then(res => res.text()),
+    fetch(DIARY_FEED_URL).then(res => res.text())
+  ]);
 
-  const results = await Promise.allSettled(tasks);
-  const mainCsv = results[0].status === "fulfilled" ? parseMainCsv(results[0].value, "その他") : [];
-  const diaryCsv = (DIARY_FEED_URL && results[2]?.status === "fulfilled")
-    ? parseMainCsv(results[2].value, "日記")
-    : [];
+  const mainCsv = m.status === "fulfilled" ? parseMainCsv(m.value) : [];
+  const diaryCsv = d.status === "fulfilled" ? parseDiaryCsv(d.value) : [];
 
   mainPosts = [...mainCsv, ...diaryCsv].sort((a, b) => b.dateSort - a.dateSort);
-  reviewPosts = results[1].status === "fulfilled" ? parseReviewCsv(results[1].value).sort((a, b) => b.dateSort - a.dateSort) : [];
+  reviewPosts = r.status === "fulfilled" ? parseReviewCsv(r.value).sort((a, b) => b.dateSort - a.dateSort) : [];
 
   document.querySelectorAll(".nav-btn[data-tab], #title a[data-tab]").forEach(el => {
     el.addEventListener("click", (e) => {
