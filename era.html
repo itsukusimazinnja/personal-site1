@@ -245,7 +245,7 @@ a:hover {
 
 .entry-content p { margin: 0 0 12px; }
 
-.entry-img-wrap { margin: 12px 0 14px; }
+.entry-img-wrap { margin: 12px 0 16px; }
 .entry-img-wrap img {
   max-width: 100%;
   height: auto;
@@ -487,9 +487,10 @@ const FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_tZyUgqvJiiI
 const REVIEW_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vR_71em7uD6nSjPn6osEDEHQO_D1XGfYbpNvU8gWwPZxUd2Q5XT44S0bNpe7pQb14RZlV3ZEmr9YpG4/pub?output=csv";
 const DIARY_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4PVI-Q6gWL2sJ9A7NxLMUPGiTVKIkLF-UeA2MynG2jr4zQQdo15ntJvuaRC25S1NY-rPcbhDfkXvt/pub?output=csv";
 const ERA_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwipaAsq4EqkthnFiwQkgusAvb_eBxqFFQq-FokfGDTKVG2GZMkGpfZ4sxTAlymoBpIOHR-bo7hXNY/pub?output=csv";
+const HERO_FEED_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSB26fBp2dS9HSYpeCiy9kzMVyNqkDDa5dUTY-N41_LcI9smiHptpvw6CW_GJM-dtz4SPclEcGtQ2--/pub?output=csv";
 
-// トップ風景写真：追加したいURLをここに並べる
-const HERO_PHOTOS = [
+// デフォルトのトップ風景写真（CSV側と合算してランダム表示）
+const DEFAULT_HERO_PHOTOS = [
   "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261219/20261219132500.jpg",
   "https://cdn-ak.f.st-hatena.com/images/fotolife/k/kuroha07/20261228/20261228152938.jpg"
 ];
@@ -521,9 +522,10 @@ let appliedFilter = {
 const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const replaceAuthor = (s) => String(s ?? "").replaceAll("奏啓", "暮葉畏啓");
 
-function applyRandomHeroPhoto() {
-  if (!HERO_PHOTOS.length) return;
-  const picked = HERO_PHOTOS[Math.floor(Math.random() * HERO_PHOTOS.length)];
+function applyRandomHeroPhoto(extraUrls = []) {
+  const pool = Array.from(new Set([...DEFAULT_HERO_PHOTOS, ...extraUrls].filter(Boolean)));
+  if (!pool.length) return;
+  const picked = pool[Math.floor(Math.random() * pool.length)];
   const header = document.getElementById("blog-title");
   if (header) header.style.backgroundImage = `url("${picked}")`;
 }
@@ -548,6 +550,20 @@ function parseImageItems(rawValue) {
       viewUrl: fileId ? `https://drive.google.com/file/d/${fileId}/view` : raw
     };
   });
+}
+
+function parseHeroCsv(csvText) {
+  const rows = parseCsvMatrix(csvText);
+  const headers = (rows.shift() || []).map(h => h.trim());
+  const urls = [];
+  rows.forEach(r => {
+    if (!r.some(c => c.trim())) return;
+    const obj = {};
+    headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+    const raw = obj["画像"] || obj["写真"] || obj["トップ画像"] || "";
+    parseImageItems(raw).forEach(item => urls.push(item.src));
+  });
+  return urls;
 }
 
 function parseDateValue(d) {
@@ -678,6 +694,51 @@ function parseEraCsv(csvText) {
       text: (obj["文"] || obj["説明"] || "").trim()
     };
   });
+}
+
+// 本文中の「挿絵1」「挿絵2」…（全角数字対応）を画像タグに置換
+function renderBodyWithInlineImages(post) {
+  const images = post.images || [];
+  const usedIndexes = new Set();
+  const safeBody = escapeHtml(post.body || "");
+
+  const toImgHtml = (item) => `
+    <div class="entry-img-wrap">
+      <a href="${escapeHtml(item.viewUrl)}" target="_blank" rel="noopener noreferrer">
+        <img src="${escapeHtml(item.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer">
+      </a>
+    </div>
+  `;
+
+  const lines = safeBody.split(/\r?\n/);
+  const renderedBlocks = [];
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+
+    // 1行の中に「挿絵1」などが複数あっても順次展開
+    const replaced = trimmed.replace(/挿絵([0-9０-９]+)/g, (match, numStr) => {
+      const normalized = numStr.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      const idx = parseInt(normalized, 10) - 1;
+      if (idx >= 0 && idx < images.length) {
+        usedIndexes.add(idx);
+        return `</p>${toImgHtml(images[idx])}<p>`;
+      }
+      return match;
+    });
+
+    const htmlBlock = `<p>${replaced}</p>`
+      .replace(/<p>\s*<\/p>/g, "");
+    if (htmlBlock) renderedBlocks.push(htmlBlock);
+  });
+
+  // 本文中で一度も挿絵指定されなかった画像だけを先頭にまとめて表示
+  const unusedImgsHtml = images
+    .map((item, idx) => usedIndexes.has(idx) ? "" : toImgHtml(item))
+    .join("");
+
+  return unusedImgsHtml + renderedBlocks.join("");
 }
 
 function syncNav() {
@@ -895,15 +956,7 @@ function renderEntries() {
       const next = pool[idx - 1] || null;
       statusEl.textContent = activeTab === "reviews" ? "アニメ感想" : "日記・購入品";
 
-      const imgs = (post.images || []).map(it => `
-        <div class="entry-img-wrap">
-          <a href="${escapeHtml(it.viewUrl)}" target="_blank" rel="noopener noreferrer">
-            <img src="${escapeHtml(it.src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer">
-          </a>
-        </div>
-      `).join("");
-
-      const bodyHtml = escapeHtml(post.body).split(/\r?\n/).filter(Boolean).map(l => `<p>${l}</p>`).join("");
+      const contentHtml = renderBodyWithInlineImages(post);
       const monoHtml = post.monologue.trim()
         ? `<div class="entry-monologue"><div class="entry-monologue-label">独白</div>${escapeHtml(post.monologue).split(/\r?\n/).filter(Boolean).map(l => `<p>${l}</p>`).join("")}</div>`
         : "";
@@ -912,7 +965,7 @@ function renderEntries() {
         <article class="entry">
           <div class="entry-meta">${escapeHtml(post.category)}${post.dateDisplay ? " ／ " + escapeHtml(post.dateDisplay) : ""}</div>
           <h2 class="entry-title">${escapeHtml(post.title)}</h2>
-          <div class="entry-content">${imgs}${bodyHtml}${monoHtml}</div>
+          <div class="entry-content">${contentHtml}${monoHtml}</div>
           <div class="entry-pager">
             <button type="button" class="pager-btn" id="prev-post-btn" ${prev ? "" : "disabled"}>← 前の記事</button>
             <button type="button" class="pager-btn" id="back-list-btn">一覧へ戻る</button>
@@ -952,7 +1005,12 @@ function renderEntries() {
   }
 
   container.innerHTML = list.map(post => {
-    const preview = escapeHtml(post.body).split(/\r?\n/).filter(Boolean).slice(0, 3).join("<br>");
+    const preview = escapeHtml(post.body)
+      .replace(/挿絵[0-9０-９]+/g, "")
+      .split(/\r?\n/)
+      .filter(Boolean)
+      .slice(0, 3)
+      .join("<br>");
     const thumb = post.images && post.images[0]
       ? `<div class="entry-img-wrap"><img src="${escapeHtml(post.images[0].src)}" alt="${escapeHtml(post.title)}" loading="lazy" referrerpolicy="no-referrer" style="max-height:240px;width:auto;"></div>`
       : "";
@@ -977,14 +1035,21 @@ function renderEntries() {
 }
 
 async function init() {
+  // まずデフォルト画像で即描画
   applyRandomHeroPhoto();
 
-  const [m, r, d, e] = await Promise.allSettled([
+  const [m, r, d, e, h] = await Promise.allSettled([
     fetch(FEED_URL).then(res => res.text()),
     fetch(REVIEW_FEED_URL).then(res => res.text()),
     fetch(DIARY_FEED_URL).then(res => res.text()),
-    fetch(ERA_FEED_URL).then(res => res.text())
+    fetch(ERA_FEED_URL).then(res => res.text()),
+    fetch(HERO_FEED_URL).then(res => res.text())
   ]);
+
+  if (h.status === "fulfilled") {
+    const heroUrls = parseHeroCsv(h.value);
+    if (heroUrls.length) applyRandomHeroPhoto(heroUrls);
+  }
 
   const mainCsv = m.status === "fulfilled" ? parseMainCsv(m.value) : [];
   const diaryCsv = d.status === "fulfilled" ? parseDiaryCsv(d.value) : [];
