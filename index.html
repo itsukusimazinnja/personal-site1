@@ -23,7 +23,7 @@
   --font-gothic: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Meiryo", "MS PGothic", sans-serif;
 }
 
-* { box-sizing: border-box; }
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   margin: 0;
@@ -522,6 +522,14 @@ let appliedFilter = {
 const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const replaceAuthor = (s) => String(s ?? "").replaceAll("奏啓", "暮葉畏啓");
 
+function splitCategories(raw) {
+  const arr = String(raw || "")
+    .split(/[\s ]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  return arr.length ? Array.from(new Set(arr)) : ["その他"];
+}
+
 function applyRandomHeroPhoto(extraUrls = []) {
   const pool = Array.from(new Set([...DEFAULT_HERO_PHOTOS, ...extraUrls].filter(Boolean)));
   if (!pool.length) return;
@@ -612,6 +620,7 @@ function parseMainCsv(text) {
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
     const rawDate = o["日付"] || o["タイムスタンプ"] || "";
     const ys = getYearSeason(rawDate);
+    const cats = splitCategories(o["カテゴリー"] || "その他");
     return {
       id: `main-${i}`,
       source: "main",
@@ -620,7 +629,8 @@ function parseMainCsv(text) {
       dateSort: parseDateValue(rawDate),
       yearSeasonKey: ys ? ys.key : "",
       yearSeasonLabel: ys ? ys.label : "",
-      category: (o["カテゴリー"] || "その他").trim(),
+      category: cats.join(" ／ "),
+      categories: cats,
       images: parseImageItems(o["挿入したい画像"] || ""),
       body: replaceAuthor(o["本文"] || ""),
       monologue: replaceAuthor(o["独白"] || "")
@@ -650,6 +660,7 @@ function parseDiaryCsv(text) {
       yearSeasonKey: ys ? ys.key : "",
       yearSeasonLabel: ys ? ys.label : "",
       category: "日記",
+      categories: ["日記"],
       images: parseImageItems(imageVal),
       body: replaceAuthor(bodyVal.trim()),
       monologue: ""
@@ -665,6 +676,7 @@ function parseReviewCsv(text) {
     headers.forEach((h, idx) => o[h] = (r[idx] || "").trim());
     const rawDate = o["日付"] || o["タイムスタンプ"] || "";
     const ys = getYearSeason(rawDate);
+    const cats = splitCategories(replaceAuthor(o["作品タイトル"] || o["作品名"] || "その他"));
     return {
       id: `review-${i}`,
       source: "review",
@@ -673,7 +685,8 @@ function parseReviewCsv(text) {
       dateSort: parseDateValue(rawDate),
       yearSeasonKey: ys ? ys.key : "",
       yearSeasonLabel: ys ? ys.label : "",
-      category: replaceAuthor(o["作品タイトル"] || o["作品名"] || "その他"),
+      category: cats.join(" ／ "),
+      categories: cats,
       images: [],
       body: replaceAuthor(o["本文"] || ""),
       monologue: ""
@@ -687,9 +700,11 @@ function parseEraCsv(csvText) {
   return rows.filter(r => r.some(c => c.trim())).map((r, i) => {
     const obj = {};
     headers.forEach((h, idx) => obj[h] = (r[idx] || "").trim());
+    const cats = splitCategories(obj["カテゴリ"] || obj["カテゴリー"] || "その他");
     return {
       id: `illust-${i}`,
-      category: (obj["カテゴリ"] || obj["カテゴリー"] || "その他").trim(),
+      category: cats.join(" ／ "),
+      categories: cats,
       images: parseImageItems(obj["画像"] || ""),
       text: (obj["文"] || obj["説明"] || "").trim()
     };
@@ -717,7 +732,6 @@ function renderBodyWithInlineImages(post) {
     const trimmed = line.trim();
     if (!trimmed) return;
 
-    // 1行の中に「挿絵1」などが複数あっても順次展開
     const replaced = trimmed.replace(/挿絵([0-9０-９]+)/g, (match, numStr) => {
       const normalized = numStr.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
       const idx = parseInt(normalized, 10) - 1;
@@ -728,12 +742,10 @@ function renderBodyWithInlineImages(post) {
       return match;
     });
 
-    const htmlBlock = `<p>${replaced}</p>`
-      .replace(/<p>\s*<\/p>/g, "");
+    const htmlBlock = `<p>${replaced}</p>`.replace(/<p>\s*<\/p>/g, "");
     if (htmlBlock) renderedBlocks.push(htmlBlock);
   });
 
-  // 本文中で一度も挿絵指定されなかった画像だけを先頭にまとめて表示
   const unusedImgsHtml = images
     .map((item, idx) => usedIndexes.has(idx) ? "" : toImgHtml(item))
     .join("");
@@ -752,19 +764,19 @@ function populateSearchSelects() {
   const seasonSel = document.getElementById("filter-season");
 
   if (activeTab === "illust") {
-    const cats = Array.from(new Set(illustItems.map(i => i.category).filter(Boolean)));
+    const cats = Array.from(new Set(illustItems.flatMap(i => i.categories || [i.category]).filter(Boolean)));
     catSel.innerHTML = `<option value="">カテゴリー（すべて）</option>` +
       cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
     seasonSel.innerHTML = `<option value="">年代・季節（日時未設定）</option>`;
     seasonSel.disabled = true;
   } else if (activeTab === "reviews") {
     seasonSel.disabled = false;
-    const works = Array.from(new Set(reviewPosts.map(p => p.category).filter(Boolean))).sort();
+    const works = Array.from(new Set(reviewPosts.flatMap(p => p.categories || [p.category]).filter(Boolean))).sort();
     catSel.innerHTML = `<option value="">作品（すべて）</option>` +
       works.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join("");
   } else {
     seasonSel.disabled = false;
-    const extraCats = Array.from(new Set(mainPosts.map(p => p.category).filter(Boolean)));
+    const extraCats = Array.from(new Set(mainPosts.flatMap(p => p.categories || [p.category]).filter(Boolean)));
     const cats = Array.from(new Set([...FIXED_CATEGORIES, ...extraCats]));
     catSel.innerHTML = `<option value="">カテゴリー（すべて）</option>` +
       cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
@@ -878,7 +890,7 @@ function renderEntries() {
       list = list.filter(i => (i.category + " " + i.text).toLowerCase().includes(q));
       filterNote = ` / キーワード: ${appliedFilter.value}`;
     } else if (appliedFilter.mode === "category" && appliedFilter.value) {
-      list = list.filter(i => i.category === appliedFilter.value);
+      list = list.filter(i => (i.categories || [i.category]).includes(appliedFilter.value));
       filterNote = ` / ${appliedFilter.value}`;
     }
 
@@ -917,7 +929,7 @@ function renderEntries() {
           const q = appliedFilter.value.toLowerCase();
           if (!post.title.toLowerCase().includes(q) && !post.category.toLowerCase().includes(q)) return;
         } else if (appliedFilter.mode === "category" && appliedFilter.value) {
-          if (post.category !== appliedFilter.value) return;
+          if (!(post.categories || [post.category]).includes(appliedFilter.value)) return;
         } else if (appliedFilter.mode === "season" && appliedFilter.value) {
           if (post.yearSeasonKey !== appliedFilter.value) return;
         }
@@ -988,7 +1000,7 @@ function renderEntries() {
     list = list.filter(p => (p.title + p.body + p.category).toLowerCase().includes(q));
     filterNote = ` / キーワード: ${appliedFilter.value}`;
   } else if (appliedFilter.mode === "category" && appliedFilter.value) {
-    list = list.filter(p => p.category === appliedFilter.value);
+    list = list.filter(p => (p.categories || [p.category]).includes(appliedFilter.value));
     filterNote = ` / ${appliedFilter.value}`;
   } else if (appliedFilter.mode === "season" && appliedFilter.value) {
     list = list.filter(p => p.yearSeasonKey === appliedFilter.value);
@@ -1035,7 +1047,6 @@ function renderEntries() {
 }
 
 async function init() {
-  // まずデフォルト画像で即描画
   applyRandomHeroPhoto();
 
   const [m, r, d, e, h] = await Promise.allSettled([
