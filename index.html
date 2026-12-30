@@ -513,10 +513,11 @@ let illustItems = [];
 let activeTab = "home"; // home | main | reviews | photos | illust | sousaku
 let singlePostId = null;
 
-// 「決定」を押したときに確定する単一モード検索条件（重複ロックなし）
+// 「決定」を押したときに確定する複数条件（AND絞り込み）
 let appliedFilter = {
-  mode: "none", // "none" | "keyword" | "category" | "season"
-  value: ""
+  keyword: "",
+  category: "",
+  season: ""
 };
 
 const escapeHtml = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -802,8 +803,8 @@ function populateSearchSelects() {
       sortedYs.map(([k, lbl]) => `<option value="${escapeHtml(k)}">${escapeHtml(lbl)}</option>`).join("");
   }
 
-  catSel.value = appliedFilter.mode === "category" ? appliedFilter.value : "";
-  seasonSel.value = appliedFilter.mode === "season" ? appliedFilter.value : "";
+  catSel.value = appliedFilter.category;
+  seasonSel.value = activeTab === "illust" ? "" : appliedFilter.season;
 }
 
 function renderEntries() {
@@ -811,7 +812,7 @@ function renderEntries() {
   const statusEl = document.getElementById("status-label");
   const clearBtn = document.getElementById("clear-filter-btn");
 
-  const hasFilter = appliedFilter.mode !== "none";
+  const hasFilter = Boolean(appliedFilter.keyword || appliedFilter.category || appliedFilter.season);
   clearBtn.style.display = hasFilter ? "inline-block" : "none";
 
   if (activeTab === "home" && !hasFilter && !singlePostId) {
@@ -884,15 +885,17 @@ function renderEntries() {
 
   if (activeTab === "illust") {
     let list = illustItems.slice();
-    let filterNote = "";
-    if (appliedFilter.mode === "keyword" && appliedFilter.value) {
-      const q = appliedFilter.value.toLowerCase();
+    const notes = [];
+    if (appliedFilter.keyword) {
+      const q = appliedFilter.keyword.toLowerCase();
       list = list.filter(i => (i.category + " " + i.text).toLowerCase().includes(q));
-      filterNote = ` / キーワード: ${appliedFilter.value}`;
-    } else if (appliedFilter.mode === "category" && appliedFilter.value) {
-      list = list.filter(i => (i.categories || [i.category]).includes(appliedFilter.value));
-      filterNote = ` / ${appliedFilter.value}`;
+      notes.push(`キーワード: ${appliedFilter.keyword}`);
     }
+    if (appliedFilter.category) {
+      list = list.filter(i => (i.categories || [i.category]).includes(appliedFilter.category));
+      notes.push(appliedFilter.category);
+    }
+    const filterNote = notes.length ? ` / ${notes.join("・")}` : "";
 
     statusEl.textContent = `イラスト（${list.length}件）${filterNote}`;
 
@@ -921,18 +924,28 @@ function renderEntries() {
   }
 
   if (activeTab === "photos") {
-    statusEl.textContent = "画像一覧（日記・購入品から抽出）";
+    const notes = [];
+    if (appliedFilter.keyword) notes.push(`キーワード: ${appliedFilter.keyword}`);
+    if (appliedFilter.category) notes.push(appliedFilter.category);
+    if (appliedFilter.season) {
+      const lbl = document.querySelector(`#filter-season option[value="${appliedFilter.season}"]`)?.textContent || appliedFilter.season;
+      notes.push(lbl);
+    }
+    statusEl.textContent = `画像一覧（日記・購入品から抽出）${notes.length ? " / " + notes.join("・") : ""}`;
+
     const tiles = [];
     mainPosts.forEach(post => {
+      if (appliedFilter.keyword) {
+        const q = appliedFilter.keyword.toLowerCase();
+        if (!(post.title + " " + post.body + " " + post.category).toLowerCase().includes(q)) return;
+      }
+      if (appliedFilter.category) {
+        if (!(post.categories || [post.category]).includes(appliedFilter.category)) return;
+      }
+      if (appliedFilter.season) {
+        if (post.yearSeasonKey !== appliedFilter.season) return;
+      }
       (post.images || []).forEach(img => {
-        if (appliedFilter.mode === "keyword" && appliedFilter.value) {
-          const q = appliedFilter.value.toLowerCase();
-          if (!post.title.toLowerCase().includes(q) && !post.category.toLowerCase().includes(q)) return;
-        } else if (appliedFilter.mode === "category" && appliedFilter.value) {
-          if (!(post.categories || [post.category]).includes(appliedFilter.value)) return;
-        } else if (appliedFilter.mode === "season" && appliedFilter.value) {
-          if (post.yearSeasonKey !== appliedFilter.value) return;
-        }
         tiles.push({ postId: post.id, title: post.title, src: img.src });
       });
     });
@@ -994,19 +1007,22 @@ function renderEntries() {
   }
 
   let list = pool.slice();
-  let filterNote = "";
-  if (appliedFilter.mode === "keyword" && appliedFilter.value) {
-    const q = appliedFilter.value.toLowerCase();
-    list = list.filter(p => (p.title + p.body + p.category).toLowerCase().includes(q));
-    filterNote = ` / キーワード: ${appliedFilter.value}`;
-  } else if (appliedFilter.mode === "category" && appliedFilter.value) {
-    list = list.filter(p => (p.categories || [p.category]).includes(appliedFilter.value));
-    filterNote = ` / ${appliedFilter.value}`;
-  } else if (appliedFilter.mode === "season" && appliedFilter.value) {
-    list = list.filter(p => p.yearSeasonKey === appliedFilter.value);
-    const lbl = document.querySelector(`#filter-season option[value="${appliedFilter.value}"]`)?.textContent || appliedFilter.value;
-    filterNote = ` / ${lbl}`;
+  const notes = [];
+  if (appliedFilter.keyword) {
+    const q = appliedFilter.keyword.toLowerCase();
+    list = list.filter(p => (p.title + " " + p.body + " " + p.category).toLowerCase().includes(q));
+    notes.push(`キーワード: ${appliedFilter.keyword}`);
   }
+  if (appliedFilter.category) {
+    list = list.filter(p => (p.categories || [p.category]).includes(appliedFilter.category));
+    notes.push(appliedFilter.category);
+  }
+  if (appliedFilter.season) {
+    list = list.filter(p => p.yearSeasonKey === appliedFilter.season);
+    const lbl = document.querySelector(`#filter-season option[value="${appliedFilter.season}"]`)?.textContent || appliedFilter.season;
+    notes.push(lbl);
+  }
+  const filterNote = notes.length ? ` / ${notes.join("・")}` : "";
 
   const tabLabel = activeTab === "reviews" ? "アニメ感想" : "日記・購入品";
   statusEl.textContent = `${tabLabel}（${list.length}件）${filterNote}`;
@@ -1074,7 +1090,7 @@ async function init() {
       if (el.tagName === "A") e.preventDefault();
       activeTab = el.dataset.tab;
       singlePostId = null;
-      appliedFilter = { mode: "none", value: "" };
+      appliedFilter = { keyword: "", category: "", season: "" };
       document.getElementById("search-keyword").value = "";
       syncNav();
       populateSearchSelects();
@@ -1086,19 +1102,13 @@ async function init() {
     e.preventDefault();
     const kw = document.getElementById("search-keyword").value.trim();
     const cat = document.getElementById("filter-category").value;
-    const season = document.getElementById("filter-season").value;
+    const season = activeTab === "illust" ? "" : document.getElementById("filter-season").value;
 
     singlePostId = null;
-    if (kw) {
-      appliedFilter = { mode: "keyword", value: kw };
-    } else if (cat) {
-      appliedFilter = { mode: "category", value: cat };
-    } else if (season && activeTab !== "illust") {
-      appliedFilter = { mode: "season", value: season };
-    } else {
-      appliedFilter = { mode: "none", value: "" };
-    }
-    if (activeTab === "home" && appliedFilter.mode !== "none") {
+    appliedFilter = { keyword: kw, category: cat, season: season };
+
+    const hasAny = Boolean(kw || cat || season);
+    if (activeTab === "home" && hasAny) {
       activeTab = "main";
       syncNav();
     }
@@ -1106,7 +1116,7 @@ async function init() {
   });
 
   document.getElementById("clear-filter-btn").addEventListener("click", () => {
-    appliedFilter = { mode: "none", value: "" };
+    appliedFilter = { keyword: "", category: "", season: "" };
     document.getElementById("search-keyword").value = "";
     populateSearchSelects();
     renderEntries();
